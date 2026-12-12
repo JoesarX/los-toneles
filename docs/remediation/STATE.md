@@ -5,9 +5,9 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 06 done — Phase 07 next.
-- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 54/54 — after Phase 06. Stats `_sum` parity vs manual reduce on live data: PASS (11 paid orders, L.1169 both ways).
-- **Resume here:** Phase 07 sub-step 1 (pure extractions from register/page.tsx; delegate to general subagent with the phase file brief).
+- **Current phase:** Phase 07 done — Phase 08 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 54/54 — after Phase 07. Register page 1,687 → 288 lines.
+- **Resume here:** Phase 08 step 1 (verify-then-remove unused deps).
 - **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
@@ -21,7 +21,7 @@
 | 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☑ done | `9d05439`, `bb78539`, `b9a6295` | ✅ reviewer caught signed-formatMoney regression (cash shortage showed L.0.00) → fixed + tests; corrupt-v1 sanitize via custom merge |
 | 05 DB baseline migration (C3) | `phases/05-db-baseline-migration.md` | ☑ done (deviation: squash-baseline, no shadow DB available) | schema + baseline commits | self-verified vs live introspection; **prod application is USER-GATED** — see `docs/db/PROD-MIGRATION-RUNBOOK.md` |
 | 06 Stats performance (H3b) | `phases/06-stats-performance.md` | ☑ done (pragmatic deviations noted) | Phase 06 commits | parity-verified on live data; tz unification deferred (HN no-DST, documented in code); main scan capped at take=10000 (no truncation at current volume) |
-| 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☐ not started | — | — |
+| 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☑ done | `f90d8a8`..`cac54aa` (8 commits) | ✅ reviewer: no Critical/High; Mediums fixed (lenient bill tender, FIFO alert cap). Manual till script still recommended at Phase 10 |
 | 08 Deps & config (H4) | `phases/08-deps-and-config.md` | ☐ not started | — | — |
 | 08b Major upgrades (approved 2026-12-12, scoped by evidence) | `phases/08b-major-upgrades.md` | ☐ not started | — | — |
 | 09 PWA service worker (H5) | `phases/09-pwa-service-worker.md` | ☐ not started | — | — |
@@ -39,6 +39,18 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 | 2026-12-12 | next-auth v5 / Prisma major upgrades in scope? | **No** — separate optional spike after Phase 08 | ✅ **User approved useful majors** (2026-12-12). Evidence-scoped in Phase 08b: Next 16.4.6→16.5.1 (minor — you *are* on current Next major), Prisma 5.2→7.10.1, `@vercel/blob` already latest (2.9.0), **next-auth v5 deferred — only `5.0.0-beta.32` exists; installed 4.24.15 is latest stable** |
 
 ## Session notes (≤1 paragraph each; newest first)
+
+### 2026-12-12 — Phase 07 done (delegated + orchestrator review)
+Register decomposed (subagent, 6 sub-step commits) into `src/components/admin/pos/`
+(13 files): usePosCart (cents tender/totals, unified subtotal=price×qty), 
+useOnlineOrderAlerts (seen-set pruned via FIFO cap 200 — replaced payload-replacement
+pruning that could false re-alert; sound pref now READ via useSyncExternalStore),
+useRegisterData, usePosMutations, panels + 3 modals with dialog a11y (Escape/focus
+return; no initial focus trap — minimal scope per plan). Page 288 lines. Orchestrator
+fixes after review: display pricing moved to Prisma-free `lib/product-price.ts`
+(client-safety), lenient bill-button tender parsing for partial input ("12."), dead
+`loadItems` removed. Site orders page still uses slice(-6) inline (out of POS scope).
+
 
 ### 2026-12-12 — Phase 05 done (executed, squash deviation)
 Live DB introspection (read-only `migrate diff`): live == pre-cleanup schema exactly;
