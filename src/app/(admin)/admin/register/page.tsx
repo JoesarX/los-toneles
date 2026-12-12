@@ -41,48 +41,17 @@ import {
 import { toast } from "react-toastify";
 
 import { formatMoney, parseTenderInput } from "@/lib/money";
-
-const orderTime = (value: Date | string) =>
-  new Date(value).toLocaleTimeString("es-HN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const orderDateTime = (value: Date | string) =>
-  new Date(value).toLocaleString("es-HN", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const scheduledLabel = (value: Date | string) =>
-  new Date(value).toLocaleString("es-HN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const statusLabel: Record<string, string> = {
-  pending: "Pendiente",
-  ready: "Listo",
-  paid: "Pagado",
-  cancelled: "Cancelado",
-};
-
-type CashSessionSummary = {
-  id: string;
-  startTime: string;
-  startingCash: number;
-  totalSales: number;
-  orders: number;
-  expectedCash: number;
-  cashCollected: number;
-  changeGiven: number;
-  notes: string | null;
-};
+import {
+  isOrderStatus,
+  orderDateTime,
+  orderRef,
+  orderStatusMeta,
+  orderTime,
+  scheduledLabel,
+} from "@/lib/orders";
+import { getProductUnitPrice } from "@/lib/products";
+import type { CashSessionSummary } from "@/types/types";
+import { itemKey } from "@/utils/store";
 
 const IncomingOrderToast = ({ order }: { order: OrderType }) => {
   const itemCount = (order.products ?? []).reduce(
@@ -113,18 +82,6 @@ const IncomingOrderToast = ({ order }: { order: OrderType }) => {
     </div>
   );
 };
-
-const productPrice = (product: ProductType) => {
-  const value =
-    product.options && product.options.length > 0
-      ? Math.min(...product.options.map((option) => Number(option.additionalPrice)))
-      : Number(product.price);
-
-  return Number.isFinite(value) ? value : 0;
-};
-
-const lineKey = (item: CartItemType) =>
-  item.optionTitle ? `${item.id}-${item.optionTitle}` : item.id;
 
 const categoryOrder = new Map(
   categories.map((category, index) => [category.dbName, index])
@@ -429,10 +386,10 @@ const AdminRegisterPage = () => {
 
     setLastOrder(null);
     setCart((current) => {
-      const existing = current.find((item) => lineKey(item) === key);
+      const existing = current.find((item) => itemKey(item) === key);
       if (existing) {
         return current.map((item) =>
-          lineKey(item) === key
+          itemKey(item) === key
             ? {
                 ...item,
                 quantity: item.quantity + 1,
@@ -472,7 +429,7 @@ const AdminRegisterPage = () => {
   const changeQuantity = (item: CartItemType, delta: number) => {
     setCart((current) =>
       current.flatMap((line) => {
-        if (lineKey(line) !== lineKey(item)) return [line];
+        if (itemKey(line) !== itemKey(item)) return [line];
         const quantity = line.quantity + delta;
         if (quantity <= 0) return [];
         return [
@@ -488,7 +445,7 @@ const AdminRegisterPage = () => {
 
   const removeItem = (item: CartItemType) => {
     setCart((current) =>
-      current.filter((line) => lineKey(line) !== lineKey(item))
+      current.filter((line) => itemKey(line) !== itemKey(item))
     );
   };
 
@@ -563,7 +520,7 @@ const AdminRegisterPage = () => {
   const cancelSale = (order: OrderType) => {
     if (
       !window.confirm(
-        `¿Cancelar la venta #${order.id.slice(-5).toUpperCase()} por ${formatMoney(order.price)}?`
+        `¿Cancelar la venta #${orderRef(order.id)} por ${formatMoney(order.price)}?`
       )
     ) {
       return;
@@ -833,7 +790,7 @@ const AdminRegisterPage = () => {
                       </span>
                     </div>
                     <p className="truncate text-[9px] text-espresso/50">
-                      #{order.id.slice(-5).toUpperCase()} ·{" "}
+                      #{orderRef(order.id)} ·{" "}
                       {orderTime(order.createdAt)} · {formatMoney(order.price)} ·{" "}
                       {itemCount} art.
                     </p>
@@ -959,7 +916,7 @@ const AdminRegisterPage = () => {
                       </p>
                       <div className="mt-1 flex items-center justify-between gap-1">
                         <p className="truncate text-xs font-bold text-terracotta">
-                          {formatMoney(productPrice(product))}
+                          {formatMoney(getProductUnitPrice(product))}
                         </p>
                         {product.isSoldOut ? (
                           <span className="shrink-0 rounded-full bg-terracotta/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-terracotta-deep">
@@ -988,7 +945,7 @@ const AdminRegisterPage = () => {
             <div className="mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-amber/35 bg-amber/10 px-2.5 py-2">
               <p className="min-w-0 truncate text-[10px] font-bold text-espresso/70">
                 Editando venta #
-                {editingOrder.id.slice(-5).toUpperCase()}
+                {orderRef(editingOrder.id)}
               </p>
               <button
                 type="button"
@@ -1061,7 +1018,7 @@ const AdminRegisterPage = () => {
               )
             ) : (
               cart.map((item) => (
-                <div key={lineKey(item)} className="flex items-start gap-2.5">
+                <div key={itemKey(item)} className="flex items-start gap-2.5">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sand/60">
                     {item.img ? (
                       <Image
@@ -1374,7 +1331,7 @@ const AdminRegisterPage = () => {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-tonel">
-                            #{order.id.slice(-5).toUpperCase()} ·{" "}
+                            #{orderRef(order.id)} ·{" "}
                             {order.customerName || "Cliente en local"}
                           </p>
                           <p className="mt-0.5 text-[10px] text-espresso/45">
@@ -1391,7 +1348,9 @@ const AdminRegisterPage = () => {
                                 : "bg-amber/15 text-espresso/60"
                           }`}
                         >
-                          {statusLabel[order.status] ?? order.status}
+                          {isOrderStatus(order.status)
+                            ? orderStatusMeta[order.status].label
+                            : order.status}
                         </span>
                       </div>
 

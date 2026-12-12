@@ -34,6 +34,32 @@ export const orderStatusMeta: Record<
 
 export const OPEN_STATUSES: OrderStatus[] = ["pending", "ready"];
 
+/** Short display reference for an order id (POS surfaces). */
+export const orderRef = (id: string): string => id.slice(-5).toUpperCase();
+
+export const orderTime = (value: Date | string) =>
+  new Date(value).toLocaleTimeString("es-HN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export const orderDateTime = (value: Date | string) =>
+  new Date(value).toLocaleString("es-HN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export const scheduledLabel = (value: Date | string) =>
+  new Date(value).toLocaleString("es-HN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 export const isOrderStatus = (value: unknown): value is OrderStatus =>
   typeof value === "string" &&
   (ORDER_STATUSES as readonly string[]).includes(value);

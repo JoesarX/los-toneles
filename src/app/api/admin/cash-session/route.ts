@@ -6,17 +6,9 @@ import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
 
-type CashSummary = {
-  id: string;
-  startTime: string;
-  startingCash: number;
-  totalSales: number;
-  orders: number;
-  expectedCash: number;
-  cashCollected: number;
-  changeGiven: number;
-  notes: string | null;
-};
+import type { CashSessionSummary } from "@/types/types";
+
+type CashSummary = CashSessionSummary;
 
 const toNumber = (value: unknown) => {
   const number = Number(value);

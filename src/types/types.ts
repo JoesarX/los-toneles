@@ -45,6 +45,18 @@ export type OrderType = {
     notes?: string | null;
 };
 
+export type CashSessionSummary = {
+    id: string;
+    startTime: string;
+    startingCash: number;
+    totalSales: number;
+    orders: number;
+    expectedCash: number;
+    cashCollected: number;
+    changeGiven: number;
+    notes: string | null;
+};
+
 export type CartItemType = {
     id: string;
     title: string;
