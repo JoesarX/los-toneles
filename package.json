@@ -11,7 +11,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.4.2",
@@ -50,6 +51,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.18",
-    "tailwindcss": "4.1.18"
+    "tailwindcss": "4.1.18",
+    "vitest": "^4.1.12"
   }
 }

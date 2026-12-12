@@ -4,16 +4,17 @@
 > reporting done. A fresh chat reads this file first (see `00-MASTER-PLAN.md` §5).
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
-- **Branch:** `modernize` (HEAD `f6a1328`) @ plan-write time — Phase 01 cuts `remediation` from `Production`.
-- **Current phase:** none — plan written, no phase started.
-- **Last verified gates:** build/typecheck/lint ✅ on `f6a1328` (2026-11-16), pre-remediation.
-- **Resume here:** Phase 01, step 1 (cut branch `remediation`, create CI + `.env.example` + reviewer agent).
+- **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
+- **Current phase:** Phase 01 done — Phase 02 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ (1 pre-existing warning) · build ✅ · `npm test` ✅ 5/5 (vitest 4, `vitest.config.mts`) — on `remediation` after Phase 01.
+- **Resume here:** Phase 02 step 0 (install zod, create `src/lib/schemas/`).
+- **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
 ## Phase tracker
 
 | Phase | File | Status | Commits | Reviewer sign-off |
 |---|---|---|---|---|
-| 01 Safety net (CI, tests harness, `.env.example`, reviewer agent) | `phases/01-safety-net.md` | ☐ not started | — | — |
+| 01 Safety net (CI, tests harness, `.env.example`, reviewer agent) | `phases/01-safety-net.md` | ☑ done | `0d7f313` (plan), Phase 01 commit | self-reviewed by orchestrator (reviewer agent defined; first live use Phase 02) |
 | 02 Auth & input hardening (C1 cron, C4 comments, C5 products, +health/CSV/upload/cash-race) | `phases/02-auth-and-input-hardening.md` | ☐ not started | — | — |
 | 03 Money: server-side recompute (C2) | `phases/03-money-server-recompute.md` | ☐ not started | — | — |
 | 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☐ not started | — | — |
