@@ -31,15 +31,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
+import { useOnlineOrderAlerts } from "@/components/admin/pos/useOnlineOrderAlerts";
 import { formatMoney, parseTenderInput } from "@/lib/money";
 import {
   isOrderStatus,
@@ -53,36 +48,6 @@ import { getProductUnitPrice } from "@/lib/products";
 import type { CashSessionSummary } from "@/types/types";
 import { itemKey } from "@/utils/store";
 
-const IncomingOrderToast = ({ order }: { order: OrderType }) => {
-  const itemCount = (order.products ?? []).reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0
-  );
-
-  return (
-    <div className="min-w-0">
-      <p className="font-display text-base font-semibold leading-tight text-tonel">
-        Nuevo pedido en línea
-      </p>
-      <p className="mt-1 text-xs text-espresso/60">
-        {order.customerName || order.userEmail || "Cliente"} ·{" "}
-        {formatMoney(order.price)}
-      </p>
-      <p className="mt-0.5 text-[11px] text-espresso/45">
-        {itemCount} {itemCount === 1 ? "artículo" : "artículos"} ·{" "}
-        {orderTime(order.createdAt)}
-      </p>
-      <Link
-        href="/admin/orders"
-        className="mt-2 inline-flex items-center gap-1 rounded-full bg-tonel px-3 py-1.5 text-[11px] font-bold text-cream transition hover:bg-tonel-deep"
-      >
-        Ver en órdenes
-        <ArrowUpRight className="h-3 w-3" />
-      </Link>
-    </div>
-  );
-};
-
 const categoryOrder = new Map(
   categories.map((category, index) => [category.dbName, index])
 );
@@ -92,7 +57,6 @@ const HONDURAS_BILLS = [1, 5, 10, 20, 50, 100, 500];
 const AdminRegisterPage = () => {
   const queryClient = useQueryClient();
   const searchRef = useRef<HTMLInputElement>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Todo");
   const [cart, setCart] = useState<CartItemType[]>([]);
@@ -103,7 +67,6 @@ const AdminRegisterPage = () => {
   const [billCounts, setBillCounts] = useState<Record<number, number>>({});
   const [lastOrder, setLastOrder] = useState<OrderType | null>(null);
   const [editingOrder, setEditingOrder] = useState<OrderType | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyPendingId, setHistoryPendingId] = useState<string | null>(
     null
@@ -113,65 +76,6 @@ const AdminRegisterPage = () => {
   const [cashCounted, setCashCounted] = useState("");
   const [cashNotes, setCashNotes] = useState("");
   const [cashSaving, setCashSaving] = useState(false);
-
-  const getAudioContext = useCallback(() => {
-    if (typeof window === "undefined") return null;
-    if (!audioContextRef.current) {
-      audioContextRef.current = new window.AudioContext();
-    }
-    return audioContextRef.current;
-  }, []);
-
-  const playAlert = useCallback(() => {
-    if (!soundEnabled) return;
-
-    try {
-      const context = getAudioContext();
-      if (!context) return;
-      if (context.state === "suspended") {
-        void context.resume();
-      }
-
-      const start = context.currentTime + 0.01;
-      [0, 0.18].forEach((offset, index) => {
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(
-          index === 0 ? 660 : 880,
-          start + offset
-        );
-        gain.gain.setValueAtTime(0.0001, start + offset);
-        gain.gain.exponentialRampToValueAtTime(
-          0.2,
-          start + offset + 0.025
-        );
-        gain.gain.exponentialRampToValueAtTime(
-          0.0001,
-          start + offset + 0.24
-        );
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(start + offset);
-        oscillator.stop(start + offset + 0.26);
-      });
-    } catch (error) {
-      console.warn("No se pudo reproducir la alerta.", error);
-    }
-  }, [getAudioContext, soundEnabled]);
-
-  useEffect(() => {
-    const unlock = () => {
-      try {
-        void getAudioContext()?.resume();
-      } catch {
-        // Audio is optional; ignore browser restrictions.
-      }
-    };
-
-    window.addEventListener("pointerdown", unlock, { once: true });
-    return () => window.removeEventListener("pointerdown", unlock);
-  }, [getAudioContext]);
 
   const {
     data: products = [],
@@ -249,46 +153,16 @@ const AdminRegisterPage = () => {
     refetchOnMount: "always",
   });
 
-  const seenOnlineOrders = useRef<Set<string> | null>(null);
-
-  useEffect(() => {
-    if (!onlineOrdersLoaded || !onlineOrders) return;
-
-    const currentIds = new Set(onlineOrders.map((order) => order.id));
-
-    if (seenOnlineOrders.current === null) {
-      seenOnlineOrders.current = currentIds;
-      return;
-    }
-
-    const newOrders = onlineOrders.filter(
-      (order) => !seenOnlineOrders.current?.has(order.id)
-    );
-
-    if (newOrders.length > 0) {
-      playAlert();
-    }
-
-    newOrders.forEach((order) => {
-      toast.info(<IncomingOrderToast order={order} />, {
-        toastId: `online-order-${order.id}`,
-        autoClose: 9000,
-      });
-    });
-
-    seenOnlineOrders.current = new Set([
-      ...seenOnlineOrders.current,
-      ...currentIds,
-    ]);
-  }, [onlineOrders, onlineOrdersLoaded, playAlert]);
-
-  const openOnlineOrders = onlineOrders ?? [];
-  const pendingOnlineOrders = openOnlineOrders.filter(
-    (order) => order.status === "pending"
-  );
-  const readyOnlineOrders = openOnlineOrders.filter(
-    (order) => order.status === "ready"
-  );
+  const {
+    soundEnabled,
+    toggleSound,
+    openOnlineOrders,
+    pendingOnlineOrders,
+    readyOnlineOrders,
+  } = useOnlineOrderAlerts({
+    onlineOrders,
+    isLoaded: onlineOrdersLoaded,
+  });
 
   const total = cart.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
   const cartItemCount = cart.reduce(
@@ -655,12 +529,7 @@ const AdminRegisterPage = () => {
           </span>
           <button
             type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              localStorage.setItem("tonel-pos-sound", next ? "on" : "off");
-              if (next) playAlert();
-            }}
+            onClick={toggleSound}
             className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
               soundEnabled
                 ? "border-olive/20 bg-olive/10 text-olive"
