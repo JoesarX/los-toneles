@@ -1,10 +1,24 @@
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
+import { fromCents, toCents } from "@/lib/money";
+import { resolveOrderLines } from "@/lib/order-lines";
 import { isOrderStatus, toOrderType } from "@/lib/orders";
+import { updateOrderSchema } from "@/lib/schemas/orders";
+import { validationResponse } from "@/lib/schemas/shared";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
-// UPDATE THE STATUS OR CONTENTS OF AN ORDER
+const notFound = () =>
+  new NextResponse(JSON.stringify({ message: "Orden no encontrada." }), {
+    status: 404,
+  });
+
+const badRequest = (message: string) =>
+  new NextResponse(JSON.stringify({ message }), { status: 400 });
+
+// UPDATE THE STATUS OR CONTENTS OF AN ORDER (admin only).
+// When `products` are present the total is recomputed from DB prices;
+// a client-sent `price` is accepted for compatibility but ignored.
 export const PUT = async (
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -21,89 +35,93 @@ export const PUT = async (
   const { id } = await params;
 
   try {
-    const body = await req.json();
+    const parsed = updateOrderSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return validationResponse(parsed.error);
+    }
+
     const data: Prisma.OrdersUpdateInput = {};
 
-    if (typeof body === "string") {
-      if (!isOrderStatus(body)) {
-        return new NextResponse(
-          JSON.stringify({ message: "Invalid order status." }),
-          { status: 400 }
-        );
+    // Legacy bare-string status update.
+    if (typeof parsed.data === "string") {
+      if (!isOrderStatus(parsed.data)) {
+        return badRequest("Invalid order status.");
       }
-      data.status = body;
-    } else if (body && typeof body === "object") {
-      const input = body as Record<string, unknown>;
+      data.status = parsed.data;
+    } else {
+      const input = parsed.data;
 
       if (input.status !== undefined) {
         if (!isOrderStatus(input.status)) {
-          return new NextResponse(
-            JSON.stringify({ message: "Invalid order status." }),
-            { status: 400 }
-          );
+          return badRequest("Invalid order status.");
         }
         data.status = input.status;
       }
 
-      if (input.products !== undefined) {
-        if (!Array.isArray(input.products)) {
-          return new NextResponse(
-            JSON.stringify({ message: "Invalid order items." }),
-            { status: 400 }
-          );
-        }
-        data.products = input.products as Prisma.InputJsonValue[];
-      }
+      let effectiveTotalCents: number | null = null;
 
-      if (input.price !== undefined) {
-        const price = Number(input.price);
-        if (!Number.isFinite(price) || price < 0) {
-          return new NextResponse(
-            JSON.stringify({ message: "Invalid order total." }),
-            { status: 400 }
-          );
+      if (input.products !== undefined) {
+        const priced = await resolveOrderLines(input.products, "register");
+        if (!priced.ok) {
+          return badRequest(priced.message);
         }
-        data.price = price;
+        data.products = priced.lines as unknown as Prisma.InputJsonValue[];
+        data.price = fromCents(priced.totalCents);
+        effectiveTotalCents = priced.totalCents;
       }
 
       if (input.customerName !== undefined) {
-        data.customerName =
-          typeof input.customerName === "string" &&
-          input.customerName.trim()
-            ? input.customerName.trim()
-            : null;
+        data.customerName = input.customerName?.trim()
+          ? input.customerName.trim()
+          : null;
       }
 
       if (input.notes !== undefined) {
-        data.notes =
-          typeof input.notes === "string" && input.notes.trim()
-            ? input.notes.trim()
-            : null;
+        data.notes = input.notes?.trim() ? input.notes.trim() : null;
       }
 
-      for (const field of ["amountPaid", "changeGiven"] as const) {
-        if (input[field] !== undefined) {
-          if (input[field] === null) {
-            data[field] = null;
-            continue;
+      const touchesMoney =
+        input.amountPaid !== undefined || input.changeGiven !== undefined;
+      if (touchesMoney && effectiveTotalCents === null) {
+        const existing = await prisma.orders.findUnique({
+          where: { id },
+          select: { price: true },
+        });
+        if (!existing) return notFound();
+        effectiveTotalCents = toCents(existing.price);
+      }
+
+      if (input.amountPaid !== undefined) {
+        if (input.amountPaid === null) {
+          data.amountPaid = null;
+        } else {
+          const amountPaidCents = toCents(input.amountPaid);
+          if (amountPaidCents === null) {
+            return badRequest("Invalid amountPaid.");
           }
-          const value = Number(input[field]);
-          if (!Number.isFinite(value) || value < 0) {
-            return new NextResponse(
-              JSON.stringify({ message: `Invalid ${field}.` }),
-              { status: 400 }
+          if (
+            effectiveTotalCents !== null &&
+            amountPaidCents < effectiveTotalCents
+          ) {
+            return badRequest(
+              "El monto recibido es menor al total de la venta."
             );
           }
-          data[field] = value;
+          data.amountPaid = fromCents(amountPaidCents);
+          // Change is always derived server-side from amountPaid − total.
+          data.changeGiven =
+            effectiveTotalCents === null
+              ? null
+              : fromCents(amountPaidCents - effectiveTotalCents);
         }
+      } else if (input.changeGiven !== undefined) {
+        data.changeGiven =
+          input.changeGiven === null ? null : fromCents(toCents(input.changeGiven) ?? 0);
       }
     }
 
     if (Object.keys(data).length === 0) {
-      return new NextResponse(
-        JSON.stringify({ message: "Nothing to update." }),
-        { status: 400 }
-      );
+      return badRequest("Nothing to update.");
     }
 
     const order = await prisma.orders.update({
@@ -115,6 +133,14 @@ export const PUT = async (
       status: 200,
     });
   } catch (err) {
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      (err as { code?: string }).code === "P2025"
+    ) {
+      return notFound();
+    }
     console.log(err);
     return new NextResponse(
       JSON.stringify({ message: "Something went wrong!" }),

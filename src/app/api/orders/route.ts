@@ -5,11 +5,15 @@ import {
   isWithinBusinessHours,
   SCHEDULE_OUTSIDE_HOURS_MESSAGE,
 } from "@/lib/business-hours";
+import { fromCents, toCents } from "@/lib/money";
+import { resolveOrderLines } from "@/lib/order-lines";
 import {
   isOrderStatus,
   OPEN_STATUSES,
   toOrderType,
 } from "@/lib/orders";
+import { createOrderSchema, listOrdersQuerySchema } from "@/lib/schemas/orders";
+import { validationResponse } from "@/lib/schemas/shared";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -24,23 +28,21 @@ export const GET = async (req: NextRequest) => {
     );
   }
 
-  try {
-    const params = req.nextUrl.searchParams;
-    const source = params.get("source");
-    const statusParam = params.get("status");
-    const openOnly = params.get("open") === "true";
-    const requestedLimit = Number(params.get("limit"));
-    const take =
-      Number.isFinite(requestedLimit) && requestedLimit > 0
-        ? Math.min(Math.floor(requestedLimit), 200)
-        : undefined;
+  const parsedParams = listOrdersQuerySchema.safeParse(
+    Object.fromEntries(req.nextUrl.searchParams)
+  );
+  if (!parsedParams.success) {
+    return validationResponse(parsedParams.error);
+  }
+  const { source, status: statusParam, open: openOnly, limit } = parsedParams.data;
 
+  try {
     const filters: Prisma.OrdersWhereInput = {};
     if (source) filters.source = source;
     if (statusParam && isOrderStatus(statusParam)) {
       filters.status = statusParam;
     }
-    if (openOnly) {
+    if (openOnly === "true") {
       filters.status = { in: OPEN_STATUSES };
     }
 
@@ -52,7 +54,7 @@ export const GET = async (req: NextRequest) => {
             userEmail: session.user.email ?? "__none__",
           },
       orderBy: { createdAt: "desc" },
-      take,
+      take: limit,
     });
 
     const response = new NextResponse(
@@ -70,7 +72,7 @@ export const GET = async (req: NextRequest) => {
   }
 };
 
-// CREATE ORDER
+// CREATE ORDER — totals are always recomputed server-side from DB prices.
 export const POST = async (req: NextRequest) => {
   const session = await getAuthSession();
 
@@ -82,7 +84,12 @@ export const POST = async (req: NextRequest) => {
   }
 
   try {
-    const body = await req.json();
+    const parsed = createOrderSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return validationResponse(parsed.error);
+    }
+    const body = parsed.data;
+
     const isAdmin = session.user.isAdmin === true;
     const isRegister = isAdmin && body.source === "register";
     const source = isRegister ? "register" : "online";
@@ -95,20 +102,54 @@ export const POST = async (req: NextRequest) => {
       );
     }
 
-    const products = Array.isArray(body.products) ? body.products : [];
-    const price = Number(body.price);
-
-    if (!Number.isFinite(price) || price < 0) {
+    const priced = await resolveOrderLines(
+      body.products,
+      isRegister ? "register" : "online"
+    );
+    if (!priced.ok) {
       return new NextResponse(
-        JSON.stringify({ message: "Invalid order total." }),
+        JSON.stringify({ message: priced.message }),
         { status: 400 }
       );
     }
+    const totalCents = priced.totalCents;
+
+    // Surface (but don't reject) legacy clients whose total disagrees with
+    // the server price; Phase 04 moves producers to ids-only payloads.
+    if (body.price !== undefined) {
+      const clientCents = toCents(body.price);
+      if (clientCents !== null && clientCents !== totalCents) {
+        console.warn(
+          `[orders] client total mismatch source=${source} client=${clientCents} server=${totalCents}`
+        );
+      }
+    }
 
     const status =
-      isAdmin && isOrderStatus(body.status) ? body.status : "pending";
-    const amountPaid = isRegister ? Number(body.amountPaid) : null;
-    const changeGiven = isRegister ? Number(body.changeGiven) : null;
+      isAdmin && body.status && isOrderStatus(body.status)
+        ? body.status
+        : "pending";
+
+    const amountPaidCents = isRegister ? toCents(body.amountPaid ?? null) : null;
+    if (
+      isRegister &&
+      status === "paid" &&
+      amountPaidCents !== null &&
+      amountPaidCents < totalCents
+    ) {
+      return new NextResponse(
+        JSON.stringify({
+          message: "El monto recibido es menor al total de la venta.",
+        }),
+        { status: 400 }
+      );
+    }
+    const changeCents =
+      isRegister &&
+      amountPaidCents !== null &&
+      amountPaidCents >= totalCents
+        ? amountPaidCents - totalCents
+        : null;
 
     let scheduledFor: Date | null = null;
     if (
@@ -116,8 +157,8 @@ export const POST = async (req: NextRequest) => {
       typeof body.scheduledFor === "string" &&
       body.scheduledFor.trim()
     ) {
-      const parsed = new Date(body.scheduledFor);
-      if (!Number.isFinite(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+      const parsedDate = new Date(body.scheduledFor);
+      if (!Number.isFinite(parsedDate.getTime()) || parsedDate.getTime() <= Date.now()) {
         return new NextResponse(
           JSON.stringify({
             message: "La hora programada debe ser en el futuro.",
@@ -125,13 +166,13 @@ export const POST = async (req: NextRequest) => {
           { status: 400 }
         );
       }
-      if (!isWithinBusinessHours(parsed)) {
+      if (!isWithinBusinessHours(parsedDate)) {
         return new NextResponse(
           JSON.stringify({ message: SCHEDULE_OUTSIDE_HOURS_MESSAGE }),
           { status: 400 }
         );
       }
-      scheduledFor = parsed;
+      scheduledFor = parsedDate;
     }
 
     if (!isRegister && !scheduledFor && !isWithinBusinessHours(new Date())) {
@@ -143,23 +184,18 @@ export const POST = async (req: NextRequest) => {
 
     const order = await prisma.orders.create({
       data: {
-        price,
-        products,
+        price: fromCents(totalCents),
+        products: priced.lines as unknown as Prisma.InputJsonValue[],
         status,
         source,
         userEmail,
         scheduledFor,
-        customerName:
-          typeof body.customerName === "string" && body.customerName.trim()
-            ? body.customerName.trim()
-            : null,
-        amountPaid: Number.isFinite(amountPaid) ? amountPaid : null,
-        changeGiven: Number.isFinite(changeGiven) ? changeGiven : null,
+        customerName: body.customerName?.trim() ? body.customerName.trim() : null,
+        amountPaid:
+          amountPaidCents === null ? null : fromCents(amountPaidCents),
+        changeGiven: changeCents === null ? null : fromCents(changeCents),
         paymentMethod: isRegister ? "cash" : body.paymentMethod ?? null,
-        notes:
-          typeof body.notes === "string" && body.notes.trim()
-            ? body.notes.trim()
-            : null,
+        notes: body.notes?.trim() ? body.notes.trim() : null,
       },
     });
 
