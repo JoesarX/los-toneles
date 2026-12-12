@@ -42,6 +42,27 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 
 ## Session notes (≤1 paragraph each; newest first)
 
+### 2026-12-12 — DB keepalive crons (both projects) + CRON_SECRET whitespace incident
+Added daily keepalive everywhere. **los-toneles:** Vercel Cron `/api/health` 08:00 UTC
+(DB SELECT 1) alongside existing cancel-orders 09:00; GitHub Actions daily ping of prod
+`los-toneles.vercel.app` + preview alias `los-toneles-git-remediation-…` health endpoints.
+**territory-manager** (separate repo, branch Developer, commit c0f95af — only cron files
+touched, user's WIP unstaged): new `/api/cron/ping` (fail-closed bearer, SELECT 1) +
+`/api/health`, `vercel.json` daily cron 08:00, GH Actions daily ping of project-scope prod
+URL + Developer preview alias; `CRON_SECRET` set in its Vercel project (prod+preview).
+Verified: territory preview deployment Ready, `/api/health` 200 DB reachable, cron/ping
+200 with correct bearer / 401 wrong. **Incident:** secrets first added via PowerShell pipe
+carried trailing whitespace → Vercel rejected EVERY deployment (both projects, builds
+READY but finalize ERROR: "CRON_SECRET contains leading or trailing whitespace").
+Fixed by deleting and re-creating the env vars via API with exact values; both previews
+then went Ready. Lesson: never pipe secrets through PowerShell into `vercel env add`;
+removed/re-added via API POST, verified by redeploy. Activation caveats: Vercel Cron runs
+only on Production deployments (los-toneles: after merge; territory: after Developer code
+deploys to production — note territory-manager.vercel.app currently serves an old CRA
+build while the Next prod deployment lives at the project-scope URL); GH scheduled
+workflows run from the default branch (master) only.
+
+
 ### 2026-12-12 — Post-closeout: CRON_SECRET set + visual rule codified
 User completed `vercel login`; `CRON_SECRET` generated and added to Vercel
 **Production + Preview** (verified via `vercel env ls`) and to local `.env`.
