@@ -114,16 +114,21 @@ export const usePosCart = () => {
 
   const clearCart = () => setCart([]);
 
-  /** Load lines (e.g. editing a past sale); returns the normalized lines. */
-  const loadItems = (items: CartItemType[]): CartItemType[] => {
-    const normalized = normalizePosItems(items);
-    setCart(normalized);
-    return normalized;
-  };
-
   const setCashInput = (raw: string) => {
     setBillCounts({});
     setCashGiven(raw.replace(/[^0-9.]/g, ""));
+  };
+
+  // Bill buttons operate on partially typed tender ("12.", "12.345"):
+  // strict parsing rejects those, so fall back to a lenient numeric read
+  // (rounded to cents) instead of discarding what was typed.
+  const lenientTenderCents = (raw: string): number => {
+    const strict = parseTenderInput(raw);
+    if (strict !== null) return strict;
+    const numeric = Number(raw);
+    return Number.isFinite(numeric) && numeric >= 0
+      ? Math.round(numeric * 100)
+      : 0;
   };
 
   const addBill = (bill: number) => {
@@ -132,7 +137,7 @@ export const usePosCart = () => {
       [bill]: (current[bill] ?? 0) + 1,
     }));
     setCashGiven((current) => {
-      const base = parseTenderInput(current) ?? 0;
+      const base = lenientTenderCents(current);
       return String(fromCents(Math.max(0, base + bill * 100)));
     });
   };
@@ -151,7 +156,7 @@ export const usePosCart = () => {
       return next;
     });
     setCashGiven((current) => {
-      const base = parseTenderInput(current) ?? 0;
+      const base = lenientTenderCents(current);
       return String(fromCents(Math.max(0, base - bill * 100)));
     });
   };
@@ -186,7 +191,6 @@ export const usePosCart = () => {
     changeQuantity,
     removeItem,
     clearCart,
-    loadItems,
     cashGiven,
     billCounts,
     setCashInput,

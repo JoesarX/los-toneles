@@ -15,6 +15,8 @@ import { formatMoney } from "@/lib/money";
 import { orderTime } from "@/lib/orders";
 
 const SOUND_PREF_KEY = "tonel-pos-sound";
+// Upper bound on remembered alerted order ids (FIFO eviction beyond this).
+const SEEN_CAP = 200;
 
 const subscribeNoop = () => () => undefined;
 
@@ -168,8 +170,17 @@ export const useOnlineOrderAlerts = ({
       });
     });
 
-    // Prune: keep only ids that are still open in this payload.
-    seenOnlineOrders.current = currentIds;
+    // Remember every alerted id (payloads are capped at limit=20, so
+    // replacing the set each cycle would re-alert orders that briefly
+    // fall out of the window). Bound memory with a FIFO cap instead:
+    // evict oldest ids beyond SEEN_CAP.
+    const nextSeen = new Set([...seen, ...currentIds]);
+    while (nextSeen.size > SEEN_CAP) {
+      const oldest = nextSeen.values().next().value;
+      if (oldest === undefined) break;
+      nextSeen.delete(oldest);
+    }
+    seenOnlineOrders.current = nextSeen;
   }, [onlineOrders, isLoaded, playAlert]);
 
   const toggleSound = useCallback(() => {
