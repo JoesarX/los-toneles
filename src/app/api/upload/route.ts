@@ -10,6 +10,32 @@ const ALLOWED_TYPES = [
   "image/gif",
 ];
 
+const detectImageType = async (file: File): Promise<string | null> => {
+  const header = new Uint8Array(
+    await file.slice(0, 12).arrayBuffer()
+  );
+  const ascii = (from: number, to: number) =>
+    String.fromCharCode(...header.slice(from, to));
+
+  if (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    header[0] === 0x89 &&
+    ascii(1, 4) === "PNG" &&
+    header[4] === 0x0d
+  ) {
+    return "image/png";
+  }
+  if (ascii(0, 4) === "GIF8") {
+    return "image/gif";
+  }
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") {
+    return "image/webp";
+  }
+  return null;
+};
+
 export const POST = async (req: NextRequest) => {
   const session = await getAuthSession();
 
@@ -45,6 +71,16 @@ export const POST = async (req: NextRequest) => {
       );
     }
 
+    // Don't trust the client-supplied MIME type: sniff magic bytes and
+    // require them to match the claimed type.
+    const detectedType = await detectImageType(file);
+    if (!detectedType || detectedType !== file.type) {
+      return NextResponse.json(
+        { message: "El contenido del archivo no es una imagen válida." },
+        { status: 400 }
+      );
+    }
+
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { message: "La imagen no puede superar los 4 MB." },
@@ -60,7 +96,7 @@ export const POST = async (req: NextRequest) => {
     const blob = await put(`products/${Date.now()}-${safeName}`, file, {
       access: "public",
       addRandomSuffix: true,
-      contentType: file.type,
+      contentType: detectedType,
     });
 
     return NextResponse.json({ url: blob.url }, { status: 201 });

@@ -15,7 +15,10 @@ const dateTime = new Intl.DateTimeFormat("es-HN", {
 
 const escapeCell = (value: unknown) => {
   const text = value === null || value === undefined ? "" : String(value);
-  return `"${text.replace(/"/g, '""')}"`;
+  // Neutralize spreadsheet formula injection: cells starting with
+  // =, +, -, @ (after optional whitespace) execute as formulas in Excel.
+  const safe = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
 };
 
 const parseDate = (value: string | null) => {
@@ -50,6 +53,12 @@ export const GET = async (req: NextRequest) => {
     if (toValue && !to) {
       return NextResponse.json(
         { message: "Fecha final inválida." },
+        { status: 400 }
+      );
+    }
+    if (from && to && from > to) {
+      return NextResponse.json(
+        { message: "Rango de fechas inválido." },
         { status: 400 }
       );
     }

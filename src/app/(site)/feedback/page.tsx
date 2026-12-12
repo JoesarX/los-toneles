@@ -73,13 +73,8 @@ const FeedbackPage = () => {
       const res = await fetch("/api/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          comment,
-          ratingWeb,
-          ratingFood,
-          userEmail: session?.user.email,
-        }),
+        // userEmail is derived from the session by the server — never sent.
+        body: JSON.stringify({ title, comment, ratingWeb, ratingFood }),
       });
 
       if (res.ok) {
