@@ -1,5 +1,4 @@
 import type { Product } from "@/generated/prisma/client";
-import { formatMoney } from "@/lib/money";
 import { prisma } from "@/utils/connect";
 import type { ProductType } from "@/types/types";
 

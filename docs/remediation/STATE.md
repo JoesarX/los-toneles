@@ -5,9 +5,9 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 08b done — Phase 09 next.
-- **Last verified gates:** typecheck ✅ · lint ✅ · build ✅ · `npm test` ✅ 54/54 · runtime health via PrismaPg adapter ✅ · fresh-DB `migrate deploy`+status ✅ (temp Prisma DB) — after Phase 08b (run under portable Node 22.14).
-- **Resume here:** Phase 09 step 1 (build-derived SW cache version).
+- **Current phase:** Phase 09 done — Phase 10 next (final).
+- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 54/54 · served `/sw.js` carries per-deploy cache name + must-revalidate ✅ — after Phase 09.
+- **Resume here:** Phase 10 (clean-install gates, criterion sweep, README, PR-ready).
 - **⚠ Local Node:** this machine's Node is v20.10.0; Prisma 7 requires ≥20.19 (engines already declare 22.x; Vercel/CI use 22). **User should upgrade local Node to 22 LTS** — until then local `prisma generate`/dev-server DB calls will fail. Verification used a portable Node 22.14 in TEMP (not installed).
 - **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
@@ -25,7 +25,7 @@
 | 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☑ done | `f90d8a8`..`cac54aa` (8 commits) | ✅ reviewer: no Critical/High; Mediums fixed (lenient bill tender, FIFO alert cap). Manual till script still recommended at Phase 10 |
 | 08 Deps & config (H4) | `phases/08-deps-and-config.md` | ☑ done | `4e4e3ba`, `553394f`, `9f538e4` | ✅ clean-install proven; audit 22→0 (zod override forces patched 4.6.7 into @vercel/blob chain); all 11 product imgs verified local paths before Cloudinary removal |
 | 08b Major upgrades (approved 2026-12-12, scoped by evidence) | `phases/08b-major-upgrades.md` | ☑ done | `c29e5ab` (Next 16.5.1), `855c827`, `4a5d7a1` (Prisma 7.10.1) | ✅ fresh-DB migrate deploy proven; BOM bug found+fixed; audit residual: 3 high in CLI-only effect/@prisma/config chain (no patched 7.x; runtime client unaffected) — accepted, documented |
-| 09 PWA service worker (H5) | `phases/09-pwa-service-worker.md` | ☐ not started | — | — |
+| 09 PWA service worker (H5) | `phases/09-pwa-service-worker.md` | ☑ done | Phase 09 commits | ✅ served-SW verified locally (versioned cache name, headers); browser update-prompt walkthrough still recommended at Phase 10 QA |
 | 10 Verification & closeout | `phases/10-verification-and-closeout.md` | ☐ not started | — | — |
 
 Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · ⚠ blocked (say why, in notes).
@@ -40,6 +40,17 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 | 2026-12-12 | next-auth v5 / Prisma major upgrades in scope? | **No** — separate optional spike after Phase 08 | ✅ **User approved useful majors** (2026-12-12). Evidence-scoped in Phase 08b: Next 16.4.6→16.5.1 (minor — you *are* on current Next major), Prisma 5.2→7.10.1, `@vercel/blob` already latest (2.9.0), **next-auth v5 deferred — only `5.0.0-beta.32` exists; installed 4.24.15 is latest stable** |
 
 ## Session notes (≤1 paragraph each; newest first)
+
+### 2026-12-12 — Phase 09 done (executed)
+SW now generated at build (`scripts/generate-sw.mjs`: commit SHA/timestamp → cache
+name; hooked into `npm run build`, `public/sw.js` gitignored, template committed).
+No more silent skipWaiting: updated workers wait for the PwaRegister toast prompt
+("Actualizar ahora" → SKIP_WAITING → reload on controllerchange); first-install
+activates immediately. `/favorites`+`/feedback` added to PRIVATE_PATHS; precache is
+per-URL best-effort; public navigations cached with `x-sw-cached-at` and only served
+offline while <24h old (else /offline). Verified: generated + served /sw.js carries
+the deploy version and must-revalidate headers.
+
 
 ### 2026-12-12 — Phase 08b done (executed)
 Step A: next 16.4.6→16.5.1, gates green, audit stayed 0. Step B: Prisma 5.2→7.10.1 per
