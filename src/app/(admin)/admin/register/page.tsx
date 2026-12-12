@@ -1,7 +1,7 @@
 "use client";
 
 import { categories } from "@/data/categories";
-import type { CartItemType, OrderType, ProductType } from "@/types/types";
+import type { OrderType, ProductType } from "@/types/types";
 import {
   useMutation,
   useQuery,
@@ -34,6 +34,10 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
+import {
+  normalizePosItems,
+  usePosCart,
+} from "@/components/admin/pos/usePosCart";
 import { useOnlineOrderAlerts } from "@/components/admin/pos/useOnlineOrderAlerts";
 import { formatMoney, parseTenderInput } from "@/lib/money";
 import {
@@ -59,12 +63,9 @@ const AdminRegisterPage = () => {
   const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Todo");
-  const [cart, setCart] = useState<CartItemType[]>([]);
   const [optionProduct, setOptionProduct] = useState<ProductType | null>(null);
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
-  const [cashGiven, setCashGiven] = useState("");
-  const [billCounts, setBillCounts] = useState<Record<number, number>>({});
   const [lastOrder, setLastOrder] = useState<OrderType | null>(null);
   const [editingOrder, setEditingOrder] = useState<OrderType | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -164,61 +165,28 @@ const AdminRegisterPage = () => {
     isLoaded: onlineOrdersLoaded,
   });
 
-  const total = cart.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
-  const cartItemCount = cart.reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0
-  );
-  const cashValue = (parseTenderInput(cashGiven) ?? 0) / 100;
-  const cashValid =
-    parseTenderInput(cashGiven) !== null && cashValue >= total;
-  const change = cashValid ? cashValue - total : 0;
-
-  const addBill = (bill: number) => {
-    setBillCounts((current) => ({
-      ...current,
-      [bill]: (current[bill] ?? 0) + 1,
-    }));
-    setCashGiven((current) => {
-      const value = current.trim() === "" ? 0 : Number(current);
-      const safeValue = Number.isFinite(value) ? value : 0;
-      return String(
-        Math.max(0, Math.round((safeValue + bill) * 100) / 100)
-      );
-    });
-  };
-
-  const removeBill = (bill: number) => {
-    setBillCounts((current) => {
-      const count = current[bill] ?? 0;
-      if (count <= 0) return current;
-
-      const next = { ...current };
-      if (count === 1) {
-        delete next[bill];
-      } else {
-        next[bill] = count - 1;
-      }
-      return next;
-    });
-    setCashGiven((current) => {
-      const value = current.trim() === "" ? 0 : Number(current);
-      const safeValue = Number.isFinite(value) ? value : 0;
-      return String(
-        Math.max(0, Math.round((safeValue - bill) * 100) / 100)
-      );
-    });
-  };
-
-  const clearCash = () => {
-    setBillCounts({});
-    setCashGiven("");
-  };
-
-  const setExactCash = () => {
-    setBillCounts({});
-    setCashGiven(total > 0 ? String(total) : "");
-  };
+  const {
+    cart,
+    setCart,
+    addItem: addCartItem,
+    changeQuantity,
+    removeItem,
+    clearCart,
+    cashGiven,
+    billCounts,
+    setCashInput,
+    addBill,
+    removeBill,
+    clearCash,
+    setExactCash,
+    setTenderFromAmount,
+    resetSale: resetCartSale,
+    total,
+    cashValue,
+    cashValid,
+    change,
+    cartItemCount,
+  } = usePosCart();
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -251,40 +219,8 @@ const AdminRegisterPage = () => {
     product: ProductType,
     option?: { title: string; additionalPrice: number }
   ) => {
-    const price = Number(
-      option ? option.additionalPrice : product.price
-    );
-    const safePrice = Number.isFinite(price) ? price : 0;
-    const optionTitle = option?.title;
-    const key = optionTitle ? `${product.id}-${optionTitle}` : product.id;
-
     setLastOrder(null);
-    setCart((current) => {
-      const existing = current.find((item) => itemKey(item) === key);
-      if (existing) {
-        return current.map((item) =>
-          itemKey(item) === key
-            ? {
-                ...item,
-                quantity: item.quantity + 1,
-                subtotal: Number(item.subtotal || 0) + safePrice,
-              }
-            : item
-        );
-      }
-      return [
-        ...current,
-        {
-          id: product.id,
-          title: product.title,
-          img: product.img,
-          price: safePrice,
-          subtotal: safePrice,
-          quantity: 1,
-          ...(optionTitle ? { optionTitle } : {}),
-        },
-      ];
-    });
+    addCartItem(product, option);
     setOptionProduct(null);
   };
 
@@ -300,35 +236,10 @@ const AdminRegisterPage = () => {
     addItem(product);
   };
 
-  const changeQuantity = (item: CartItemType, delta: number) => {
-    setCart((current) =>
-      current.flatMap((line) => {
-        if (itemKey(line) !== itemKey(item)) return [line];
-        const quantity = line.quantity + delta;
-        if (quantity <= 0) return [];
-        return [
-          {
-            ...line,
-            quantity,
-            subtotal: Number(line.price) * quantity,
-          },
-        ];
-      })
-    );
-  };
-
-  const removeItem = (item: CartItemType) => {
-    setCart((current) =>
-      current.filter((line) => itemKey(line) !== itemKey(item))
-    );
-  };
-
   const resetSale = () => {
-    setCart([]);
+    resetCartSale();
     setCustomerName("");
     setNotes("");
-    setCashGiven("");
-    setBillCounts({});
     setLastOrder(null);
     setEditingOrder(null);
     setTimeout(() => searchRef.current?.focus(), 0);
@@ -340,12 +251,7 @@ const AdminRegisterPage = () => {
       return;
     }
 
-    const items = (order.products ?? []).map((item) => {
-      const quantity = Math.max(1, Number(item.quantity) || 1);
-      const price = Number(item.price) || 0;
-      const subtotal = Number(item.subtotal) || price * quantity;
-      return { ...item, quantity, price, subtotal };
-    });
+    const items = normalizePosItems(order.products ?? []);
 
     if (items.length === 0) {
       toast.info("Esta venta no tiene artículos para editar.");
@@ -356,8 +262,7 @@ const AdminRegisterPage = () => {
     setCart(items);
     setCustomerName(order.customerName ?? "");
     setNotes(order.notes ?? "");
-    setCashGiven(String(order.amountPaid ?? order.price));
-    setBillCounts({});
+    setTenderFromAmount(order.amountPaid ?? order.price);
     setLastOrder(null);
     setHistoryOpen(false);
     setTimeout(() => searchRef.current?.focus(), 0);
@@ -480,11 +385,9 @@ const AdminRegisterPage = () => {
     },
     onSuccess: (order) => {
       setLastOrder(order);
-      setCart([]);
+      resetCartSale();
       setCustomerName("");
       setNotes("");
-      setCashGiven("");
-      setBillCounts({});
       setEditingOrder(null);
       toast.success(
         editingOrder ? "Venta actualizada." : "Venta registrada."
@@ -837,7 +740,7 @@ const AdminRegisterPage = () => {
             {cart.length > 0 && (
               <button
                 type="button"
-                onClick={() => setCart([])}
+                onClick={clearCart}
                 className="text-[10px] font-bold text-terracotta transition hover:text-terracotta-deep"
               >
                 Vaciar
@@ -1022,10 +925,7 @@ const AdminRegisterPage = () => {
                 type="text"
                 inputMode="decimal"
                 value={cashGiven}
-                onChange={(event) => {
-                  setBillCounts({});
-                  setCashGiven(event.target.value.replace(/[^0-9.]/g, ""));
-                }}
+                onChange={(event) => setCashInput(event.target.value)}
                 placeholder="0.00"
                 className="w-full bg-transparent text-base font-bold text-tonel outline-none placeholder:text-espresso/25"
               />
