@@ -1,34 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Los Toneles — food-delivery & POS
 
-## Getting Started
+Next.js 16 (App Router) + React 19 + Prisma 7 (PostgreSQL) + NextAuth v4.
+Customer-facing storefront and menu, cart/checkout, admin POS register with
+cash sessions, orders, stats dashboard, and an installable PWA.
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js 22.x** (see `engines` in `package.json`; Prisma 7 requires ≥20.19)
+- PostgreSQL reachable via the env vars below (Vercel Postgres/Neon in production)
+
+## Getting started
 
 ```bash
+cp .env.example .env   # then fill in real values — never commit .env
+npm ci                 # postinstall runs `prisma generate`
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Required environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+See `.env.example` for the full list. Highlights:
 
-## Learn More
+- `POSTGRES_PRISMA_URL` (pooled, runtime) and `POSTGRES_URL_NON_POOLING`
+  (direct, used by the Prisma CLI via `prisma.config.ts`)
+- `NEXTAUTH_SECRET`, `GOOGLE_ID`, `GOOGLE_SECRET` (Google OAuth)
+- `BLOB_READ_WRITE_TOKEN` (Vercel Blob product-image uploads)
+- `CRON_SECRET` — **required**: `/api/cron/cancel-orders` fails closed (500)
+  when it is not set
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+|---|---|
+| `npm run dev` | development server |
+| `npm run build` | `prisma generate` → generate `public/sw.js` → `next build` |
+| `npm run start` | production server |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit tests (`src/**/*.test.ts`) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests, and build on
+every push to `remediation`/`Production`.
 
-## Deploy on Vercel
+## Database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Schema: `prisma/schema.prisma`; CLI config: `prisma.config.ts`
+- Migrations: `prisma/migrations/` (squashed baseline as of Dec 2026;
+  pre-baseline history archived in `docs/db/migrations-archive/`)
+- Fresh database: `npx prisma migrate deploy`
+- Existing production database: follow `docs/db/PROD-MIGRATION-RUNBOOK.md`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Notes
+
+- Order totals are **always recomputed server-side** from DB prices
+  (`src/lib/order-lines.ts`); clients send ids/quantities/option titles only.
+  Prices are tax-inclusive; money is handled in integer cents (`src/lib/money.ts`).
+- All write endpoints validate input with Zod schemas in `src/lib/schemas/`.
+- The service worker is generated at build time from
+  `public/sw.template.js` (`scripts/generate-sw.mjs`) so each deploy gets a
+  fresh cache namespace.
+- Remediation plan & status: `docs/remediation/` (`STATE.md` first).
