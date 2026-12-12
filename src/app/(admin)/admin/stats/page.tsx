@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { orderStatusMeta, type OrderStatus } from "@/lib/orders";
 import type {
   StatBreakdown,
@@ -31,15 +32,7 @@ import { useState } from "react";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const moneyFormatter = new Intl.NumberFormat("es-HN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 const numberFormatter = new Intl.NumberFormat("es-HN");
-
-const formatMoney = (value: number) =>
-  `L. ${moneyFormatter.format(Number(value) || 0)}`;
 
 const formatNumber = (value: number) =>
   numberFormatter.format(Number(value) || 0);

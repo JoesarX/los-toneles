@@ -24,7 +24,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-const formatMoney = (value: number) => `L. ${Number(value).toFixed(2)}`;
+import { formatMoney } from "@/lib/money";
 
 const columns: {
   status: OrderStatus;

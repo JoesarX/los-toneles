@@ -40,7 +40,7 @@ import {
 } from "react";
 import { toast } from "react-toastify";
 
-const formatMoney = (value: number) => `L. ${Number(value).toFixed(2)}`;
+import { formatMoney, parseTenderInput } from "@/lib/money";
 
 const orderTime = (value: Date | string) =>
   new Date(value).toLocaleTimeString("es-HN", {
@@ -338,7 +338,7 @@ const AdminRegisterPage = () => {
     (sum, item) => sum + Number(item.quantity || 0),
     0
   );
-  const cashValue = cashGiven.trim() === "" ? 0 : Number(cashGiven);
+  const cashValue = (parseTenderInput(cashGiven) ?? 0) / 100;
   const cashValid = cashGiven.trim() !== "" && cashValue >= total;
   const change = cashValid ? cashValue - total : 0;
 
@@ -578,10 +578,10 @@ const AdminRegisterPage = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           action === "open"
-            ? { action, startingCash: Number(cashStarting) || 0 }
+            ? { action, startingCash: (parseTenderInput(cashStarting) ?? 0) / 100 }
             : {
                 action,
-                endingCash: Number(cashCounted),
+                endingCash: (parseTenderInput(cashCounted) ?? 0) / 100,
                 notes: cashNotes,
               }
         ),
@@ -665,8 +665,8 @@ const AdminRegisterPage = () => {
     },
   });
 
-  const countedCash =
-    cashCounted.trim() === "" ? null : Number(cashCounted);
+  const countedCashCents = parseTenderInput(cashCounted);
+  const countedCash = countedCashCents === null ? null : countedCashCents / 100;
   const cashDifference =
     cashSession &&
     countedCash !== null &&
@@ -1619,10 +1619,7 @@ const AdminRegisterPage = () => {
                   type="button"
                   onClick={() => void saveCash("close")}
                   disabled={
-                    cashSaving ||
-                    cashCounted.trim() === "" ||
-                    !Number.isFinite(Number(cashCounted)) ||
-                    Number(cashCounted) < 0
+                    cashSaving || parseTenderInput(cashCounted) === null
                   }
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-terracotta px-4 py-3 text-sm font-bold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >

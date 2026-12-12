@@ -25,7 +25,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-const formatMoney = (value: number) => `L. ${Number(value).toFixed(2)}`;
+import { formatMoney } from "@/lib/money";
 
 const statusStyles: Record<string, { label: string; className: string }> = {
   pending: { label: "Pendiente", className: "bg-amber/20 text-espresso" },

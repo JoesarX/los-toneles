@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
-const formatMoney = (value: number) => `L. ${Number(value).toFixed(2)}`;
+import { formatMoney } from "@/lib/money";
 
 const toDateTimeInput = (date: Date) => {
   const offset = date.getTimezoneOffset();
@@ -130,9 +130,13 @@ const CartPage = () => {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // Ids-only lines: the server prices everything from the database.
         body: JSON.stringify({
-          price: totalPrice,
-          products,
+          products: products.map((item) => ({
+            id: item.id,
+            quantity: item.quantity,
+            ...(item.optionTitle ? { optionTitle: item.optionTitle } : {}),
+          })),
           customerName: name,
           ...(scheduledIso ? { scheduledFor: scheduledIso } : {}),
         }),

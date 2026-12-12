@@ -1,4 +1,5 @@
 import type { Product } from "@prisma/client";
+import { formatMoney } from "@/lib/money";
 import { prisma } from "@/utils/connect";
 import type { ProductType } from "@/types/types";
 
@@ -96,8 +97,8 @@ export function getProductPriceLabel(product: ProductType): string {
     const lowest = Math.min(
       ...product.options.map((option) => option.additionalPrice)
     );
-    return `Desde L. ${lowest.toFixed(2)}`;
+    return `Desde ${formatMoney(lowest)}`;
   }
 
-  return `L. ${product.price.toFixed(2)}`;
+  return formatMoney(product.price);
 }

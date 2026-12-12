@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { ProductType } from "@/types/types";
 import { useCartStore } from "@/utils/store";
 import { Banknote, Minus, Plus, ShoppingBag } from "lucide-react";
@@ -11,12 +12,15 @@ const Price = ({ product }: { product: ProductType }) => {
   const [quantity, setQuantity] = useState(1);
   const addToCart = useCartStore((state) => state.addToCart);
 
-  const hasOptions = (product.options?.length ?? 0) > 0;
-  const unitPrice = hasOptions
-    ? product.options![selected].additionalPrice
-    : product.price;
+  const options = product.options ?? [];
+  const hasOptions = options.length > 0;
+  // Clamp the selection: `selected` must stay valid if the product prop
+  // changes to one with fewer options.
+  const safeSelected = Math.min(selected, Math.max(0, options.length - 1));
+  const selectedOption = hasOptions ? options[safeSelected] : undefined;
+  const unitPrice = selectedOption ? selectedOption.additionalPrice : product.price;
   const total = unitPrice * quantity;
-  const optionTitle = hasOptions ? product.options![selected].title : undefined;
+  const optionTitle = selectedOption?.title;
 
   const handleAdd = () => {
     if (product.isSoldOut) {
@@ -39,11 +43,11 @@ const Price = ({ product }: { product: ProductType }) => {
     <div className="mt-8">
       <div className="flex flex-wrap items-end gap-3">
         <span className="font-display text-4xl font-semibold text-tonel">
-          L. {total.toFixed(2)}
+          {formatMoney(total)}
         </span>
         {quantity > 1 && (
           <span className="pb-1 text-sm font-medium text-espresso/55">
-            L. {unitPrice.toFixed(2)} c/u
+            {formatMoney(unitPrice)} c/u
           </span>
         )}
       </div>
@@ -54,8 +58,8 @@ const Price = ({ product }: { product: ProductType }) => {
             Elige una opción
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {product.options!.map((option, index) => {
-              const active = selected === index;
+            {options.map((option, index) => {
+              const active = safeSelected === index;
               return (
                 <button
                   key={option.title}
@@ -70,7 +74,7 @@ const Price = ({ product }: { product: ProductType }) => {
                 >
                   <span>{option.title}</span>
                   <span className={active ? "text-amber" : "text-espresso/55"}>
-                    L. {option.additionalPrice.toFixed(2)}
+                    {formatMoney(option.additionalPrice)}
                   </span>
                 </button>
               );

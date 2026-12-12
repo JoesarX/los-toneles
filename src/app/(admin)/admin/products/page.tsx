@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-const formatMoney = (value: number) => `L. ${Number(value).toFixed(2)}`;
+import { formatMoney } from "@/lib/money";
 
 const priceLabel = (product: ProductType) => {
   if (product.options && product.options.length > 0) {

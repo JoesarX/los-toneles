@@ -1,6 +1,7 @@
 "use client";
 
 import { categories } from "@/data/categories";
+import { formatMoney } from "@/lib/money";
 import type { ProductType } from "@/types/types";
 import {
   ArrowLeft,
@@ -321,7 +322,7 @@ const ProductForm = ({ mode, product }: Props) => {
                   </span>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold text-terracotta">
-                      L. {option.additionalPrice.toFixed(2)}
+                      {formatMoney(option.additionalPrice)}
                     </span>
                     <button
                       type="button"
