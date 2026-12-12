@@ -39,11 +39,13 @@ const normalizeOptions = (value: unknown): PriceableOption[] => {
     if (!entry || typeof entry !== "object") return [];
     const option = entry as { title?: unknown; additionalPrice?: unknown };
     const title = typeof option.title === "string" ? option.title : "";
+    // Stored options are JSON numbers; anything else (null, "", strings)
+    // is malformed and must not silently price at L. 0.
     const additionalPrice =
       typeof option.additionalPrice === "number"
         ? option.additionalPrice
-        : Number(option.additionalPrice);
-    return title && Number.isFinite(additionalPrice)
+        : Number.NaN;
+    return title && Number.isFinite(additionalPrice) && additionalPrice >= 0
       ? [{ title, additionalPrice }]
       : [];
   });
@@ -80,9 +82,23 @@ export const priceLinesFromProducts = (
       };
     }
 
+    const options = normalizeOptions(product.options);
+    // Options-only products (base price 0) must never be orderable for free
+    // by omitting optionTitle. Products with a real base price keep the
+    // legacy no-option fallback.
+    if (!line.optionTitle && options.length > 0) {
+      const baseCents = resolveUnitPriceCents(product.price, options);
+      if (baseCents === 0) {
+        return {
+          ok: false,
+          message: `Elige una opción para “${product.title}”.`,
+        };
+      }
+    }
+
     const unitCents = resolveUnitPriceCents(
       product.price,
-      normalizeOptions(product.options),
+      options,
       line.optionTitle
     );
     if (unitCents === null) {

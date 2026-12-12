@@ -12,14 +12,22 @@
 const MAX_CENTS = 100_000_000_000; // L. 1,000,000,000 — sanity ceiling
 
 /**
- * Convert a lempira amount (number or numeric string) to integer cents.
- * Returns null for anything non-finite, negative, or unparsable
- * (e.g. "1.2.3"). Rounds half-up to the nearest cent.
+ * Convert a lempira amount (number, numeric string, or Prisma Decimal)
+ * to integer cents. Returns null for anything non-finite, negative, or
+ * unparsable (e.g. "1.2.3"). Rounds to the nearest cent.
  */
 export const toCents = (value: unknown): number | null => {
   let amount: number;
 
-  if (typeof value === "number") {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "toNumber" in value &&
+    typeof (value as { toNumber: unknown }).toNumber === "function"
+  ) {
+    // Prisma Decimal (DB price columns are Decimal objects, not numbers).
+    amount = (value as { toNumber: () => number }).toNumber();
+  } else if (typeof value === "number") {
     amount = value;
   } else if (typeof value === "string") {
     const trimmed = value.trim();

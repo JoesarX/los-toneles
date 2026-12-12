@@ -35,6 +35,15 @@ describe("toCents", () => {
   });
 });
 
+describe("toCents with Prisma Decimal", () => {
+  it("accepts Decimal-like objects from DB price columns", async () => {
+    const { Prisma } = await import("@prisma/client");
+    expect(toCents(new Prisma.Decimal("45.10"))).toBe(4510);
+    expect(toCents(new Prisma.Decimal("0.30"))).toBe(30);
+    expect(resolveUnitPriceCents(new Prisma.Decimal("45"), [])).toBe(4500);
+  });
+});
+
 describe("fromCents / formatting", () => {
   it("round-trips cents", () => {
     expect(fromCents(4550)).toBe(45.5);

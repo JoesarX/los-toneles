@@ -16,6 +16,16 @@ const product = (overrides: Partial<DbProductForPricing>): DbProductForPricing =
 });
 
 describe("priceLinesFromProducts", () => {
+  it("prices base-price lines when the DB row carries a Prisma Decimal", async () => {
+    const { Prisma } = await import("@prisma/client");
+    const result = priceLinesFromProducts(
+      [product({ price: new Prisma.Decimal("45.10"), options: [] })],
+      [{ id: "p1", quantity: 2 }],
+      "online"
+    );
+    expect(result.ok && result.totalCents).toBe(9020);
+  });
+
   it("prices lines from DB data and ignores client price/subtotal (tamper-proof)", () => {
     const result = priceLinesFromProducts(
       [product({})],
@@ -39,6 +49,22 @@ describe("priceLinesFromProducts", () => {
       expect(result.lines[0].subtotal).toBe(120);
       expect(result.lines[0].title).toBe("Baleada");
     }
+  });
+
+  it("blocks free orders on options-only products without an optionTitle", () => {
+    const result = priceLinesFromProducts(
+      [product({ price: 0 })],
+      [{ id: "p1", quantity: 1 }],
+      "online"
+    );
+    expect(result.ok).toBe(false);
+    // …but a priced base keeps the legacy fallback.
+    const priced = priceLinesFromProducts(
+      [product({ price: 45 })],
+      [{ id: "p1", quantity: 1 }],
+      "online"
+    );
+    expect(priced.ok).toBe(true);
   });
 
   it("uses base price with no option", () => {

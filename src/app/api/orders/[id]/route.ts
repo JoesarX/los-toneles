@@ -81,42 +81,66 @@ export const PUT = async (
       }
 
       const touchesMoney =
-        input.amountPaid !== undefined || input.changeGiven !== undefined;
-      if (touchesMoney && effectiveTotalCents === null) {
+        input.amountPaid !== undefined ||
+        input.changeGiven !== undefined ||
+        input.products !== undefined;
+      if (touchesMoney) {
         const existing = await prisma.orders.findUnique({
           where: { id },
-          select: { price: true },
+          select: { price: true, amountPaid: true },
         });
         if (!existing) return notFound();
-        effectiveTotalCents = toCents(existing.price);
-      }
+        if (effectiveTotalCents === null) {
+          effectiveTotalCents = toCents(existing.price);
+        }
+        const storedAmountPaidCents =
+          existing.amountPaid === null ? null : toCents(existing.amountPaid);
 
-      if (input.amountPaid !== undefined) {
-        if (input.amountPaid === null) {
-          data.amountPaid = null;
-        } else {
-          const amountPaidCents = toCents(input.amountPaid);
-          if (amountPaidCents === null) {
-            return badRequest("Invalid amountPaid.");
+        if (input.amountPaid !== undefined) {
+          if (input.amountPaid === null) {
+            data.amountPaid = null;
+            data.changeGiven = null;
+          } else {
+            const amountPaidCents = toCents(input.amountPaid);
+            if (amountPaidCents === null) {
+              return badRequest("Invalid amountPaid.");
+            }
+            if (
+              effectiveTotalCents !== null &&
+              amountPaidCents < effectiveTotalCents
+            ) {
+              return badRequest(
+                "El monto recibido es menor al total de la venta."
+              );
+            }
+            data.amountPaid = fromCents(amountPaidCents);
+            // Change is always derived server-side from amountPaid − total.
+            data.changeGiven =
+              effectiveTotalCents === null
+                ? null
+                : fromCents(amountPaidCents - effectiveTotalCents);
           }
-          if (
-            effectiveTotalCents !== null &&
-            amountPaidCents < effectiveTotalCents
-          ) {
+        } else if (
+          storedAmountPaidCents !== null &&
+          effectiveTotalCents !== null
+        ) {
+          // Products and/or changeGiven changed under an existing tender:
+          // re-derive change from the stored amountPaid (never trust input).
+          if (storedAmountPaidCents < effectiveTotalCents) {
             return badRequest(
-              "El monto recibido es menor al total de la venta."
+              "El monto recibido es menor al nuevo total de la venta."
             );
           }
-          data.amountPaid = fromCents(amountPaidCents);
-          // Change is always derived server-side from amountPaid − total.
+          data.changeGiven = fromCents(
+            storedAmountPaidCents - effectiveTotalCents
+          );
+        } else if (input.changeGiven !== undefined) {
+          // No tender on record: keep the admin-sent value (admin-only route).
           data.changeGiven =
-            effectiveTotalCents === null
+            input.changeGiven === null
               ? null
-              : fromCents(amountPaidCents - effectiveTotalCents);
+              : fromCents(toCents(input.changeGiven) ?? 0);
         }
-      } else if (input.changeGiven !== undefined) {
-        data.changeGiven =
-          input.changeGiven === null ? null : fromCents(toCents(input.changeGiven) ?? 0);
       }
     }
 
