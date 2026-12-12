@@ -5,9 +5,10 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 08 done — Phase 08b next.
-- **Last verified gates:** clean `npm ci` ✅ (no `.npmrc`) · typecheck ✅ · lint ✅ · build ✅ · `npm test` ✅ 54/54 · **`npm audit`: 0 vulnerabilities** (was 22) — after Phase 08.
-- **Resume here:** Phase 08b Step A (Next 16.4.6 → latest 16.x).
+- **Current phase:** Phase 08b done — Phase 09 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ · build ✅ · `npm test` ✅ 54/54 · runtime health via PrismaPg adapter ✅ · fresh-DB `migrate deploy`+status ✅ (temp Prisma DB) — after Phase 08b (run under portable Node 22.14).
+- **Resume here:** Phase 09 step 1 (build-derived SW cache version).
+- **⚠ Local Node:** this machine's Node is v20.10.0; Prisma 7 requires ≥20.19 (engines already declare 22.x; Vercel/CI use 22). **User should upgrade local Node to 22 LTS** — until then local `prisma generate`/dev-server DB calls will fail. Verification used a portable Node 22.14 in TEMP (not installed).
 - **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
@@ -23,7 +24,7 @@
 | 06 Stats performance (H3b) | `phases/06-stats-performance.md` | ☑ done (pragmatic deviations noted) | Phase 06 commits | parity-verified on live data; tz unification deferred (HN no-DST, documented in code); main scan capped at take=10000 (no truncation at current volume) |
 | 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☑ done | `f90d8a8`..`cac54aa` (8 commits) | ✅ reviewer: no Critical/High; Mediums fixed (lenient bill tender, FIFO alert cap). Manual till script still recommended at Phase 10 |
 | 08 Deps & config (H4) | `phases/08-deps-and-config.md` | ☑ done | `4e4e3ba`, `553394f`, `9f538e4` | ✅ clean-install proven; audit 22→0 (zod override forces patched 4.6.7 into @vercel/blob chain); all 11 product imgs verified local paths before Cloudinary removal |
-| 08b Major upgrades (approved 2026-12-12, scoped by evidence) | `phases/08b-major-upgrades.md` | ☐ not started | — | — |
+| 08b Major upgrades (approved 2026-12-12, scoped by evidence) | `phases/08b-major-upgrades.md` | ☑ done | `c29e5ab` (Next 16.5.1), `855c827`, `4a5d7a1` (Prisma 7.10.1) | ✅ fresh-DB migrate deploy proven; BOM bug found+fixed; audit residual: 3 high in CLI-only effect/@prisma/config chain (no patched 7.x; runtime client unaffected) — accepted, documented |
 | 09 PWA service worker (H5) | `phases/09-pwa-service-worker.md` | ☐ not started | — | — |
 | 10 Verification & closeout | `phases/10-verification-and-closeout.md` | ☐ not started | — | — |
 
@@ -39,6 +40,22 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 | 2026-12-12 | next-auth v5 / Prisma major upgrades in scope? | **No** — separate optional spike after Phase 08 | ✅ **User approved useful majors** (2026-12-12). Evidence-scoped in Phase 08b: Next 16.4.6→16.5.1 (minor — you *are* on current Next major), Prisma 5.2→7.10.1, `@vercel/blob` already latest (2.9.0), **next-auth v5 deferred — only `5.0.0-beta.32` exists; installed 4.24.15 is latest stable** |
 
 ## Session notes (≤1 paragraph each; newest first)
+
+### 2026-12-12 — Phase 08b done (executed)
+Step A: next 16.4.6→16.5.1, gates green, audit stayed 0. Step B: Prisma 5.2→7.10.1 per
+official v7 guide — `prisma-client` generator → `src/generated/prisma` (gitignored,
+regenerated via postinstall/build), `prisma.config.ts` (direct URL for CLI), pg adapter
+in connect.ts (pooled URL), all `@prisma/client` imports rewired, obsolete
+serverExternalPackages/tracing removed. Blockers found+fixed: local Node 20.10 < Prisma 7
+minimum 20.19 (verified under portable Node 22.14 in TEMP — **user: upgrade local Node
+to 22**); client bundle pulled pg builtins via ProductCard→lib/products (moved
+getProductPriceLabel to client-safe lib/product-price.ts); connect.ts import-time throw
+broke tests (placeholder connection + loud log instead); **baseline SQL had a UTF-8 BOM
+(PowerShell Out-File) that Postgres rejects** — rewritten BOM-free and proven with a real
+temp-DB `migrate deploy` + status. Audit now 3 high (effect ReDoS via @prisma/config,
+CLI-only, no patched 7.x — accepted risk, runtime unaffected). Live-DB delta under v7 CLI
+identical to Phase 05 runbook.
+
 
 ### 2026-12-12 — Phase 08 done (executed)
 Removed 10 unused deps (verified 0 imports + all 11 DB product imgs are local paths →
