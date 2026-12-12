@@ -40,7 +40,7 @@ const AdminNavBar = () => {
               <span className="block font-display text-lg font-semibold">
                 Los Toneles
               </span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/45">
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/70">
                 Administración
               </span>
             </span>
@@ -82,7 +82,7 @@ const AdminNavBar = () => {
         </div>
 
         <nav
-          className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto pb-3"
+          className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] lg:[mask-image:none]"
           aria-label="Administración"
         >
           {links.map((link) => {
@@ -91,7 +91,7 @@ const AdminNavBar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
                   active
                     ? "bg-cream text-tonel"
                     : "text-cream/65 hover:bg-cream/10 hover:text-cream"

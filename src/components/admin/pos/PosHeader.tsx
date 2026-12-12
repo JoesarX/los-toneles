@@ -22,21 +22,21 @@ export const PosHeader = ({
   onOpenHistory,
   onOpenCash,
 }: PosHeaderProps) => (
-  <div className="flex shrink-0 items-center justify-between gap-3">
+  <div className="flex flex-wrap shrink-0 items-center justify-between gap-x-3 gap-y-2">
     <div className="flex min-w-0 items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tonel text-amber">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tonel text-amber sm:h-9 sm:w-9">
         <Store className="h-4 w-4" />
       </span>
       <div className="min-w-0">
-        <p className="truncate font-display text-lg font-semibold leading-tight text-tonel">
+        <p className="whitespace-nowrap font-display text-base font-semibold leading-tight text-tonel sm:text-lg">
           Registradora
         </p>
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+        <p className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/65 min-[430px]:block">
           Los Toneles · Caja
         </p>
       </div>
     </div>
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div className="ml-auto flex shrink-0 items-center gap-1.5">
       <span className="hidden items-center gap-1.5 rounded-full border border-olive/20 bg-olive/10 px-3 py-1.5 text-[10px] font-semibold text-olive xl:inline-flex">
         <Banknote className="h-3.5 w-3.5" />
         Solo efectivo
@@ -47,7 +47,7 @@ export const PosHeader = ({
         className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
           soundEnabled
             ? "border-olive/20 bg-olive/10 text-olive"
-            : "border-tonel/15 bg-white text-espresso/40"
+            : "border-tonel/15 bg-white text-espresso/65"
         }`}
         title={soundEnabled ? "Silenciar alertas" : "Activar sonido"}
         aria-label={soundEnabled ? "Silenciar alertas" : "Activar sonido"}
@@ -78,9 +78,11 @@ export const PosHeader = ({
       </button>
       <Link
         href="/admin/orders"
-        className="inline-flex items-center gap-1.5 rounded-full bg-tonel px-3 py-2 text-[11px] font-bold text-cream transition hover:bg-tonel-deep"
+        aria-label="Salir de la caja"
+        title="Salir de la caja"
+        className="inline-flex items-center gap-1.5 rounded-full bg-tonel px-2.5 py-2 text-[11px] font-bold text-cream transition hover:bg-tonel-deep sm:px-3"
       >
-        Salir
+        <span className="hidden min-[430px]:inline">Salir</span>
         <ArrowUpRight className="h-3.5 w-3.5" />
       </Link>
     </div>

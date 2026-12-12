@@ -22,19 +22,19 @@ export const OnlineOrdersStrip = ({
   hasError,
   onRetry,
 }: OnlineOrdersStripProps) => (
-  <section className="mt-3 flex shrink-0 items-center gap-3 rounded-2xl border border-sand bg-white/75 p-2.5 shadow-sm">
-    <div className="flex shrink-0 items-center gap-2">
+  <section className="mt-3 flex flex-wrap shrink-0 items-center gap-2 rounded-2xl border border-sand bg-white/75 p-2.5 shadow-sm sm:flex-nowrap sm:gap-3">
+    <div className="flex min-w-0 items-center gap-2">
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
           pendingOnlineOrders.length > 0
-            ? "bg-terracotta/10 text-terracotta"
+            ? "bg-terracotta/10 text-terracotta-deep"
             : "bg-olive/10 text-olive"
         }`}
       >
         <Globe className="h-4 w-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/65">
           Pedidos en línea
         </p>
         <p className="truncate text-xs font-bold text-tonel">
@@ -44,7 +44,7 @@ export const OnlineOrdersStrip = ({
       </div>
     </div>
 
-    <div className="min-w-0 flex-1">
+    <div className="order-3 w-full min-w-0 flex-1 sm:order-none sm:w-auto">
       {hasError ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-terracotta/20 bg-terracotta/5 px-2.5 py-1.5">
           <p className="truncate text-[10px] font-semibold text-terracotta-deep">
@@ -68,7 +68,7 @@ export const OnlineOrdersStrip = ({
           ))}
         </div>
       ) : openOnlineOrders.length === 0 ? (
-        <p className="truncate rounded-lg border border-dashed border-sand-deep px-2.5 py-2 text-[10px] text-espresso/45">
+        <p className="truncate rounded-lg border border-dashed border-sand-deep px-2.5 py-2 text-[10px] text-espresso/65">
           Sin pedidos abiertos. Los nuevos aparecerán aquí y como
           notificación.
         </p>
@@ -106,7 +106,7 @@ export const OnlineOrdersStrip = ({
                     {isReady ? "Listo" : "Pend."}
                   </span>
                 </div>
-                <p className="truncate text-[9px] text-espresso/50">
+                <p className="truncate text-[9px] text-espresso/65">
                   #{orderRef(order.id)} · {orderTime(order.createdAt)} ·{" "}
                   {formatMoney(order.price)} · {itemCount} art.
                 </p>
@@ -122,7 +122,7 @@ export const OnlineOrdersStrip = ({
       )}
     </div>
 
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
       <Link
         href="/"
         className="inline-flex items-center gap-1 rounded-full border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand"

@@ -67,7 +67,7 @@ export const CatalogPanel = ({
   return (
     <section className="flex min-h-0 flex-col rounded-2xl border border-sand bg-white/70 p-3">
       <div className="flex shrink-0 items-center gap-2 rounded-xl border border-sand bg-cream/70 px-3 py-2">
-        <Search className="h-4 w-4 shrink-0 text-espresso/35" />
+        <Search className="h-4 w-4 shrink-0 text-espresso/65" />
         <input
           ref={searchRef}
           type="search"
@@ -75,7 +75,7 @@ export const CatalogPanel = ({
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Buscar producto..."
           autoFocus
-          className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/35"
+          className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
         />
       </div>
 
@@ -117,12 +117,12 @@ export const CatalogPanel = ({
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="h-[74px] animate-pulse rounded-xl bg-sand/60"
+                className="h-[136px] animate-pulse rounded-xl bg-sand/60 sm:h-[74px]"
               />
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-sand-deep px-4 py-6 text-center text-sm text-espresso/45">
+          <p className="rounded-xl border border-dashed border-sand-deep px-4 py-6 text-center text-sm text-espresso/65">
             No encontramos productos con esa búsqueda.
           </p>
         ) : (
@@ -133,29 +133,29 @@ export const CatalogPanel = ({
                 type="button"
                 onClick={() => onAddProduct(product)}
                 disabled={product.isSoldOut}
-                className="group flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition hover:border-terracotta/40 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-sand disabled:hover:shadow-none"
+                className="group flex min-w-0 flex-col gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition hover:border-terracotta/40 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-sand disabled:hover:shadow-none sm:flex-row sm:items-center"
               >
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-sand/60 to-cream">
+                <div className="relative h-20 w-full shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-sand/60 to-cream sm:h-14 sm:w-14">
                   {product.img ? (
                     <Image
                       src={product.img}
                       alt={product.title}
                       fill
-                      sizes="56px"
+                      sizes="(max-width: 639px) 160px, 56px"
                       className="object-contain p-1.5 transition group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[9px] font-semibold text-espresso/35">
+                    <div className="flex h-full items-center justify-center text-[9px] font-semibold text-espresso/65">
                       Sin foto
                     </div>
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <p className="line-clamp-2 text-[11px] font-bold leading-tight text-tonel">
+                  <p className="line-clamp-2 text-xs font-bold leading-tight text-tonel sm:text-[11px]">
                     {product.title}
                   </p>
                   <div className="mt-1 flex items-center justify-between gap-1">
-                    <p className="truncate text-xs font-bold text-terracotta">
+                    <p className="whitespace-nowrap text-sm font-bold text-terracotta-deep sm:text-xs">
                       {formatMoney(getProductUnitPrice(product))}
                     </p>
                     {product.isSoldOut ? (
@@ -163,11 +163,11 @@ export const CatalogPanel = ({
                         Agotado
                       </span>
                     ) : product.options && product.options.length > 0 ? (
-                      <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-espresso/45">
+                      <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-espresso/65">
                         Opc.
                       </span>
                     ) : (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta-deep">
                         <Plus className="h-3 w-3" />
                       </span>
                     )}

@@ -49,11 +49,11 @@ export const CashSessionModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cash-session-title"
-        className="w-full max-w-lg rounded-3xl border border-sand bg-cream p-4 shadow-lift sm:p-5"
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-sand bg-cream p-4 shadow-lift sm:p-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta">
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-deep">
               <Wallet className="h-3.5 w-3.5" />
               Control de efectivo
             </p>
@@ -67,7 +67,7 @@ export const CashSessionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-espresso/45 transition hover:bg-sand hover:text-tonel"
+            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar caja"
           >
             <X className="h-4 w-4" />
@@ -75,7 +75,7 @@ export const CashSessionModal = ({
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-xs font-semibold text-espresso/45">
+          <div className="flex items-center justify-center gap-2 py-12 text-xs font-semibold text-espresso/65">
             <Loader2 className="h-4 w-4 animate-spin" />
             Consultando caja...
           </div>
@@ -96,10 +96,10 @@ export const CashSessionModal = ({
           <div className="mt-4 space-y-3">
             <div className="rounded-2xl border border-sand bg-white/80 p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-espresso/40">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-espresso/65">
                   Caja abierta
                 </p>
-                <p className="text-[10px] font-semibold text-espresso/50">
+                <p className="text-[10px] font-semibold text-espresso/65">
                   {new Date(session.startTime).toLocaleString("es-HN", {
                     day: "2-digit",
                     month: "short",
@@ -110,7 +110,7 @@ export const CashSessionModal = ({
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-xl bg-cream/70 p-2.5">
-                  <p className="text-[9px] font-bold uppercase text-espresso/40">
+                  <p className="text-[9px] font-bold uppercase text-espresso/65">
                     Fondo inicial
                   </p>
                   <p className="mt-0.5 font-bold text-tonel">
@@ -118,7 +118,7 @@ export const CashSessionModal = ({
                   </p>
                 </div>
                 <div className="rounded-xl bg-cream/70 p-2.5">
-                  <p className="text-[9px] font-bold uppercase text-espresso/40">
+                  <p className="text-[9px] font-bold uppercase text-espresso/65">
                     Ventas
                   </p>
                   <p className="mt-0.5 font-bold text-tonel">
@@ -126,7 +126,7 @@ export const CashSessionModal = ({
                   </p>
                 </div>
                 <div className="rounded-xl bg-cream/70 p-2.5">
-                  <p className="text-[9px] font-bold uppercase text-espresso/40">
+                  <p className="text-[9px] font-bold uppercase text-espresso/65">
                     Órdenes
                   </p>
                   <p className="mt-0.5 font-bold text-tonel">
@@ -134,7 +134,7 @@ export const CashSessionModal = ({
                   </p>
                 </div>
                 <div className="rounded-xl bg-cream/70 p-2.5">
-                  <p className="text-[9px] font-bold uppercase text-espresso/40">
+                  <p className="text-[9px] font-bold uppercase text-espresso/65">
                     Cambio entregado
                   </p>
                   <p className="mt-0.5 font-bold text-tonel">
@@ -153,11 +153,11 @@ export const CashSessionModal = ({
             </div>
 
             <label className="block">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/45">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
                 Efectivo contado
               </span>
               <div className="mt-1 flex items-center gap-2 rounded-xl border border-sand bg-white px-3 py-2.5 focus-within:border-terracotta">
-                <span className="text-xs font-bold text-espresso/40">L.</span>
+                <span className="text-xs font-bold text-espresso/65">L.</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -180,7 +180,7 @@ export const CashSessionModal = ({
                     ? "text-olive"
                     : cashDifference > 0
                       ? "text-tonel"
-                      : "text-terracotta"
+                      : "text-terracotta-deep"
                 }`}
               >
                 Diferencia: {formatMoney(cashDifference)}
@@ -198,7 +198,7 @@ export const CashSessionModal = ({
               type="button"
               onClick={() => onSave("close")}
               disabled={isSaving || countedCashCents === null}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-terracotta px-4 py-3 text-sm font-bold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-terracotta-deep px-4 py-3 text-sm font-bold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -210,16 +210,16 @@ export const CashSessionModal = ({
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            <p className="rounded-2xl border border-dashed border-sand-deep bg-white/50 p-3 text-xs leading-relaxed text-espresso/55">
+            <p className="rounded-2xl border border-dashed border-sand-deep bg-white/50 p-3 text-xs leading-relaxed text-espresso/65">
               No hay una caja abierta. Registra el fondo inicial para
               comenzar a controlar el efectivo de este turno.
             </p>
             <label className="block">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/45">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
                 Fondo inicial
               </span>
               <div className="mt-1 flex items-center gap-2 rounded-xl border border-sand bg-white px-3 py-2.5 focus-within:border-terracotta">
-                <span className="text-xs font-bold text-espresso/40">L.</span>
+                <span className="text-xs font-bold text-espresso/65">L.</span>
                 <input
                   type="text"
                   inputMode="decimal"
