@@ -1,23 +1,39 @@
 import { toProduct } from "@/lib/products";
+import { updateProductSchema } from "@/lib/schemas/products";
+import { validationResponse } from "@/lib/schemas/shared";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
 
-// GET SINGLE PRODUCT
+const isNotFoundError = (err: unknown) =>
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: string }).code === "P2025";
+
+// GET SINGLE PRODUCT (non-admins only see visible products)
 export const GET = async (
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }) => {
 
     const { id } = await params;
     try {
-        const product = await prisma.product.findUnique({
-            where: {
-                id: id,
-            },
-        });
+        const session = await getAuthSession();
+        const product = session?.user.isAdmin
+            ? await prisma.product.findUnique({ where: { id } })
+            : await prisma.product.findFirst({
+                where: { id, isVisible: true },
+            });
+
+        if (!product) {
+            return new NextResponse(
+                JSON.stringify({ message: "Producto no encontrado." }),
+                { status: 404 }
+            );
+        }
 
         const response = new NextResponse(
-            JSON.stringify(product ? toProduct(product) : null),
+            JSON.stringify(toProduct(product)),
             { status: 200 }
         );
         response.headers.set("Cache-Control", "no-store");
@@ -41,10 +57,13 @@ export const PUT = async (
 
     if (session?.user.isAdmin) {
         try {
-            const body = await req.json();
+            const parsed = updateProductSchema.safeParse(await req.json());
+            if (!parsed.success) {
+                return validationResponse(parsed.error);
+            }
             const updatedProduct = await prisma.product.update({
                 where: { id },
-                data: { ...body },
+                data: parsed.data,
             });
 
             return new NextResponse(
@@ -52,6 +71,12 @@ export const PUT = async (
                 { status: 200 }
             );
         } catch (err) {
+            if (isNotFoundError(err)) {
+                return new NextResponse(
+                    JSON.stringify({ message: "Producto no encontrado." }),
+                    { status: 404 }
+                );
+            }
             console.error(err);
             return new NextResponse(
                 JSON.stringify({ message: 'Something went wrong!' }),
@@ -88,6 +113,12 @@ export const DELETE = async (
                 status: 200,
             });
         } catch (err) {
+            if (isNotFoundError(err)) {
+                return new NextResponse(
+                    JSON.stringify({ message: "Producto no encontrado." }),
+                    { status: 404 }
+                );
+            }
             console.log(err);
             return new NextResponse(
                 JSON.stringify({ message: "Something went wrong!" }),

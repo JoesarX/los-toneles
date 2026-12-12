@@ -1,4 +1,6 @@
 import { toProduct } from "@/lib/products";
+import { createProductSchema } from "@/lib/schemas/products";
+import { validationResponse } from "@/lib/schemas/shared";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -48,9 +50,12 @@ export const POST = async (req: NextRequest) => {
     const session = await getAuthSession();
     if (session?.user.isAdmin) {
         try {
-            const body = await req.json();
+            const parsed = createProductSchema.safeParse(await req.json());
+            if (!parsed.success) {
+                return validationResponse(parsed.error);
+            }
             const product = await prisma.product.create({
-                data: body,
+                data: parsed.data,
             });
 
             

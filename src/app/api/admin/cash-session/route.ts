@@ -1,5 +1,7 @@
 import { randomUUID } from "crypto";
 import type { CashSession } from "@prisma/client";
+import { cashSessionActionSchema } from "@/lib/schemas/admin";
+import { validationResponse } from "@/lib/schemas/shared";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -102,8 +104,15 @@ export const POST = async (req: NextRequest) => {
   }
 
   try {
-    const body = await req.json();
-    const action = body?.action;
+    const parsed = cashSessionActionSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return validationResponse(parsed.error);
+    }
+    const action = parsed.data.action;
+    const notes =
+      parsed.data.notes && parsed.data.notes.trim()
+        ? parsed.data.notes.trim()
+        : null;
 
     const user = auth.user.email
       ? await prisma.user.findUnique({ where: { email: auth.user.email } })
@@ -122,32 +131,33 @@ export const POST = async (req: NextRequest) => {
     });
 
     if (action === "open") {
-      if (active) {
+      const startingCash = parsed.data.startingCash;
+
+      // Serialize the check-then-create with a transaction-scoped advisory
+      // lock so two concurrent opens cannot both pass (no unique index on
+      // isActive exists yet — see Phase 05 migration notes).
+      const created = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(7381)`;
+        const existing = await tx.cashSession.findFirst({
+          where: { isActive: true },
+        });
+        if (existing) return null;
+        return tx.cashSession.create({
+          data: {
+            id: randomUUID(),
+            userId: user.id,
+            startingCash,
+            notes,
+          },
+        });
+      });
+
+      if (!created) {
         return NextResponse.json(
           { message: "Ya hay una caja abierta." },
           { status: 409 }
         );
       }
-
-      const startingCash = Number(body?.startingCash);
-      if (!Number.isFinite(startingCash) || startingCash < 0) {
-        return NextResponse.json(
-          { message: "Fondo inicial inválido." },
-          { status: 400 }
-        );
-      }
-
-      const created = await prisma.cashSession.create({
-        data: {
-          id: randomUUID(),
-          userId: user.id,
-          startingCash,
-          notes:
-            typeof body?.notes === "string" && body.notes.trim()
-              ? body.notes.trim()
-              : null,
-        },
-      });
 
       return NextResponse.json(
         { session: await summarize(created) },
@@ -163,13 +173,7 @@ export const POST = async (req: NextRequest) => {
         );
       }
 
-      const endingCash = Number(body?.endingCash);
-      if (!Number.isFinite(endingCash) || endingCash < 0) {
-        return NextResponse.json(
-          { message: "Efectivo contado inválido." },
-          { status: 400 }
-        );
-      }
+      const endingCash = parsed.data.endingCash;
 
       const summary = await summarize(active);
       await prisma.cashSession.update({
@@ -179,10 +183,7 @@ export const POST = async (req: NextRequest) => {
           endingCash,
           totalSales: summary.totalSales,
           isActive: false,
-          notes:
-            typeof body?.notes === "string" && body.notes.trim()
-              ? body.notes.trim()
-              : active.notes,
+          notes: notes ?? active.notes,
         },
       });
 
