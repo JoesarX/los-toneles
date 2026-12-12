@@ -6,7 +6,7 @@ import type { RefObject } from "react";
 import { useMemo } from "react";
 
 import { formatMoney } from "@/lib/money";
-import { getProductUnitPrice } from "@/lib/products";
+import { getProductUnitPrice } from "@/lib/product-price";
 
 const categoryOrder = new Map(
   categories.map((category, index) => [category.dbName, index])

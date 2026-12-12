@@ -92,22 +92,6 @@ export async function getProductForAdmin(
   return product ? toProduct(product) : null;
 }
 
-/**
- * Lowest purchasable unit price for display: the minimum option price when
- * the product has options, otherwise the base price. Non-finite → 0.
- * Pure/display-only — the server re-prices lines from the DB.
- */
-export function getProductUnitPrice(product: ProductType): number {
-  const value =
-    product.options && product.options.length > 0
-      ? Math.min(
-          ...product.options.map((option) => Number(option.additionalPrice))
-        )
-      : Number(product.price);
-
-  return Number.isFinite(value) ? value : 0;
-}
-
 export function getProductPriceLabel(product: ProductType): string {
   if (product.options && product.options.length > 0) {
     const lowest = Math.min(
