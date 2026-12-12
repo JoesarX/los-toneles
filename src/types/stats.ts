@@ -9,6 +9,28 @@ export const STATS_RANGES = [
 
 export type StatsRangeKey = (typeof STATS_RANGES)[number];
 
+/** Short labels for the range picker UI. Single source: add ranges here. */
+export const STATS_RANGE_LABELS: Record<StatsRangeKey, string> = {
+  day: "24 horas",
+  week: "7 días",
+  month: "30 días",
+  year: "1 año",
+  all: "Todo",
+  custom: "Personalizado",
+};
+
+/** Long labels echoed back in the stats response range. */
+export const STATS_RANGE_DESCRIPTIONS: Record<
+  Exclude<StatsRangeKey, "custom">,
+  string
+> = {
+  day: "Últimas 24 horas",
+  week: "Últimos 7 días",
+  month: "Últimos 30 días",
+  year: "Últimos 365 días",
+  all: "Todo el tiempo",
+};
+
 export type StatBreakdown = {
   key: string;
   label: string;

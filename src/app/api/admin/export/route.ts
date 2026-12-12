@@ -1,3 +1,5 @@
+import { exportQuerySchema } from "@/lib/schemas/admin";
+import { validationResponse } from "@/lib/schemas/shared";
 import type { CartItemType } from "@/types/types";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
@@ -38,27 +40,24 @@ export const GET = async (req: NextRequest) => {
   }
 
   try {
-    const params = req.nextUrl.searchParams;
-    const fromValue = params.get("from");
-    const toValue = params.get("to");
-    const from = parseDate(fromValue);
-    const to = parseDate(toValue);
+    const parsed = exportQuerySchema.safeParse(
+      Object.fromEntries(req.nextUrl.searchParams)
+    );
+    if (!parsed.success) {
+      return validationResponse(parsed.error);
+    }
+    const from = parseDate(parsed.data.from ?? null);
+    const to = parseDate(parsed.data.to ?? null);
 
-    if (fromValue && !from) {
+    if (parsed.data.from && !from) {
       return NextResponse.json(
         { message: "Fecha inicial inválida." },
         { status: 400 }
       );
     }
-    if (toValue && !to) {
+    if (parsed.data.to && !to) {
       return NextResponse.json(
         { message: "Fecha final inválida." },
-        { status: 400 }
-      );
-    }
-    if (from && to && from > to) {
-      return NextResponse.json(
-        { message: "Rango de fechas inválido." },
         { status: 400 }
       );
     }

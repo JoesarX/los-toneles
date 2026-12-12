@@ -5,9 +5,9 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 05 done — Phase 06 next.
-- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 50/50 — after Phase 05. Prisma `validate` ✅; baseline regen byte-identical ✅; live→cleaned delta captured (drops only) ✅.
-- **Resume here:** Phase 06 (stats route read-first list).
+- **Current phase:** Phase 06 done — Phase 07 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 54/54 — after Phase 06. Stats `_sum` parity vs manual reduce on live data: PASS (11 paid orders, L.1169 both ways).
+- **Resume here:** Phase 07 sub-step 1 (pure extractions from register/page.tsx; delegate to general subagent with the phase file brief).
 - **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
@@ -20,7 +20,7 @@
 | 03 Money: server-side recompute (C2) | `phases/03-money-server-recompute.md` | ☑ done | `55a6d4a`, `5c40114` | ✅ reviewer caught Critical Decimal bug → fixed + regression tests (Decimal fixture, free-options block, PUT derivation) |
 | 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☑ done | `9d05439`, `bb78539`, `b9a6295` | ✅ reviewer caught signed-formatMoney regression (cash shortage showed L.0.00) → fixed + tests; corrupt-v1 sanitize via custom merge |
 | 05 DB baseline migration (C3) | `phases/05-db-baseline-migration.md` | ☑ done (deviation: squash-baseline, no shadow DB available) | schema + baseline commits | self-verified vs live introspection; **prod application is USER-GATED** — see `docs/db/PROD-MIGRATION-RUNBOOK.md` |
-| 06 Stats performance (H3b) | `phases/06-stats-performance.md` | ☐ not started | — | — |
+| 06 Stats performance (H3b) | `phases/06-stats-performance.md` | ☑ done (pragmatic deviations noted) | Phase 06 commits | parity-verified on live data; tz unification deferred (HN no-DST, documented in code); main scan capped at take=10000 (no truncation at current volume) |
 | 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☐ not started | — | — |
 | 08 Deps & config (H4) | `phases/08-deps-and-config.md` | ☐ not started | — | — |
 | 08b Major upgrades (approved 2026-12-12, scoped by evidence) | `phases/08b-major-upgrades.md` | ☐ not started | — | — |

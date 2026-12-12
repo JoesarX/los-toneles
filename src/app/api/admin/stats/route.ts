@@ -4,9 +4,11 @@ import {
   orderStatusMeta,
   type OrderStatus,
 } from "@/lib/orders";
+import { statsQuerySchema } from "@/lib/schemas/admin";
+import { validationResponse } from "@/lib/schemas/shared";
 import type { CartItemType } from "@/types/types";
 import {
-  STATS_RANGES,
+  STATS_RANGE_DESCRIPTIONS,
   type StatBreakdown,
   type StatCustomer,
   type StatProduct,
@@ -19,7 +21,15 @@ import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
 
 const TZ = "America/Tegucigalpa";
+// Honduras observes UTC-6 year-round (no DST): the fixed offset below and
+// the Intl formatters above agree. If TZ ever gains DST, bucketing must
+// move entirely to Intl-derived parts.
 const HN_OFFSET_MS = -6 * 60 * 60 * 1000;
+const MAX_CUSTOM_SPAN_MS = 366 * 24 * 60 * 60 * 1000;
+// Bound the in-memory aggregation (products JSON must be read per order).
+// At current volumes this never truncates; raise only with the SQL
+// aggregation work described in the remediation plan (Phase 06).
+const MAX_ORDERS_SCANNED = 10_000;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -151,11 +161,14 @@ const parseDateStart = (value: string | null) => {
   return date;
 };
 
-const resolveRange = (params: URLSearchParams): ResolvedRange => {
-  const requested = params.get("range") ?? "week";
-  const key = (STATS_RANGES as readonly string[]).includes(requested)
-    ? (requested as StatsRangeKey)
-    : "week";
+type StatsQuery = {
+  rangeKey: StatsRangeKey;
+  fromParam: string | null;
+  toParam: string | null;
+};
+
+const resolveRange = ({ rangeKey, fromParam, toParam }: StatsQuery): ResolvedRange => {
+  const key = rangeKey;
   const now = new Date();
 
   if (key === "all") {
@@ -173,8 +186,6 @@ const resolveRange = (params: URLSearchParams): ResolvedRange => {
   let to = now;
 
   if (key === "custom") {
-    const fromParam = params.get("from");
-    const toParam = params.get("to");
     const parsedFrom = parseDateStart(fromParam);
     const parsedTo = parseDateStart(toParam);
 
@@ -188,6 +199,11 @@ const resolveRange = (params: URLSearchParams): ResolvedRange => {
     if (from >= to) {
       throw new BadRangeError(
         "The start date must be before the end date."
+      );
+    }
+    if (to.getTime() - from.getTime() > MAX_CUSTOM_SPAN_MS) {
+      throw new BadRangeError(
+        "The custom range cannot exceed 366 days."
       );
     }
   } else {
@@ -212,20 +228,12 @@ const resolveRange = (params: URLSearchParams): ResolvedRange => {
   const previousTo = from;
   const previousFrom = new Date(from.getTime() - duration);
 
-  const labels: Record<Exclude<StatsRangeKey, "custom">, string> = {
-    day: "Últimas 24 horas",
-    week: "Últimos 7 días",
-    month: "Últimos 30 días",
-    year: "Últimos 365 días",
-    all: "Todo el tiempo",
-  };
-
   const label =
     key === "custom"
       ? `${dateLong.format(from)} – ${dateLong.format(
           new Date(to.getTime() - 1)
         )}`
-      : labels[key];
+      : STATS_RANGE_DESCRIPTIONS[key];
 
   return {
     key,
@@ -337,15 +345,27 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  try {
-    const range = resolveRange(req.nextUrl.searchParams);
+  const parsedQuery = statsQuerySchema.safeParse(
+    Object.fromEntries(req.nextUrl.searchParams)
+  );
+  if (!parsedQuery.success) {
+    return validationResponse(parsedQuery.error);
+  }
 
-    const [orders, previousPaidOrders] = await Promise.all([
+  try {
+    const range = resolveRange({
+      rangeKey: parsedQuery.data.range ?? "week",
+      fromParam: parsedQuery.data.from ?? null,
+      toParam: parsedQuery.data.to ?? null,
+    });
+
+    const [orders, previousAggregate] = await Promise.all([
       prisma.orders.findMany({
         where: range.from
           ? { createdAt: { gte: range.from, lt: range.to } }
           : { createdAt: { lt: range.to } },
         orderBy: { createdAt: "desc" },
+        take: MAX_ORDERS_SCANNED,
         select: {
           id: true,
           createdAt: true,
@@ -361,7 +381,7 @@ export async function GET(req: NextRequest) {
         },
       }),
       range.previousFrom && range.previousTo
-        ? prisma.orders.findMany({
+        ? prisma.orders.aggregate({
             where: {
               createdAt: {
                 gte: range.previousFrom,
@@ -369,7 +389,8 @@ export async function GET(req: NextRequest) {
               },
               status: "paid",
             },
-            select: { price: true },
+            _sum: { price: true },
+            _count: { _all: true },
           })
         : Promise.resolve(null),
     ]);
@@ -439,24 +460,27 @@ export async function GET(req: NextRequest) {
       customerMap.set(key, current);
     }
 
-    const statusBreakdown: StatBreakdown[] = ORDER_STATUSES.map(
-      (status) => {
-        const matching = typedOrders.filter(
-          (order) => order.status === status
-        );
-        return {
+    const statusMap = new Map<string, StatBreakdown>(
+      ORDER_STATUSES.map((status) => [
+        status,
+        {
           key: status,
           label: orderStatusMeta[status].label,
-          orders: matching.length,
-          revenue:
-            status === "paid"
-              ? matching.reduce(
-                  (sum, order) => sum + toNumber(order.price),
-                  0
-                )
-              : 0,
-        };
+          orders: 0,
+          revenue: 0,
+        },
+      ])
+    );
+    for (const order of typedOrders) {
+      const current = statusMap.get(order.status);
+      if (!current) continue;
+      current.orders += 1;
+      if (order.status === "paid") {
+        current.revenue += toNumber(order.price);
       }
+    }
+    const statusBreakdown: StatBreakdown[] = ORDER_STATUSES.map(
+      (status) => statusMap.get(status) as StatBreakdown
     );
 
     const sourceMap = new Map<string, StatBreakdown>();
@@ -509,8 +533,6 @@ export async function GET(req: NextRequest) {
     >();
 
     for (const order of paidOrders) {
-      const productsInOrder = new Set<string>();
-
       for (const item of itemsOf(order)) {
         const id = String(item.id ?? item.title ?? "unknown");
         const title = String(item.title ?? "Producto");
@@ -531,12 +553,6 @@ export async function GET(req: NextRequest) {
         current.revenue += revenueForItem;
         current.orderIds.add(order.id);
         productMap.set(id, current);
-        productsInOrder.add(id);
-      }
-
-      for (const id of productsInOrder) {
-        const product = productMap.get(id);
-        if (product) product.orders = product.orderIds.size;
       }
     }
 
@@ -586,15 +602,13 @@ export async function GET(req: NextRequest) {
       );
     });
 
-    const earliestOrder = typedOrders.length
-      ? new Date(
-          Math.min(
-            ...typedOrders.map((order) =>
-              new Date(order.createdAt).getTime()
-            )
-          )
-        )
-      : null;
+    let earliestOrder: Date | null = null;
+    for (const order of typedOrders) {
+      const time = new Date(order.createdAt).getTime();
+      if (!earliestOrder || time < earliestOrder.getTime()) {
+        earliestOrder = new Date(time);
+      }
+    }
     const timelineStart =
       range.from ?? earliestOrder ?? new Date(range.to.getTime() - 30 * DAY_MS);
     const timelineSpan = range.to.getTime() - timelineStart.getTime();
@@ -668,14 +682,11 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    const previousRevenue = previousPaidOrders
-      ? previousPaidOrders.reduce(
-          (sum, order) => sum + toNumber(order.price),
-          0
-        )
+    const previousRevenue = previousAggregate
+      ? toNumber(previousAggregate._sum.price)
       : null;
-    const previousPaidOrderCount = previousPaidOrders
-      ? previousPaidOrders.length
+    const previousPaidOrderCount = previousAggregate
+      ? previousAggregate._count._all
       : null;
 
     const fromIso = range.from

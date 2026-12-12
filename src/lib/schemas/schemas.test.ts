@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashSessionActionSchema } from "./admin";
+import { cashSessionActionSchema, exportQuerySchema, statsQuerySchema } from "./admin";
 import { createCommentSchema } from "./comments";
 import { createProductSchema, updateProductSchema } from "./products";
 
@@ -104,6 +104,49 @@ describe("updateProductSchema", () => {
 
   it("rejects an empty update", () => {
     expect(updateProductSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("statsQuerySchema", () => {
+  it("accepts absent params, known ranges and date-only custom bounds", () => {
+    expect(statsQuerySchema.safeParse({}).success).toBe(true);
+    expect(statsQuerySchema.safeParse({ range: "week" }).success).toBe(true);
+    expect(
+      statsQuerySchema.safeParse({
+        range: "custom",
+        from: "2026-01-01",
+        to: "2026-01-31",
+      }).success
+    ).toBe(true);
+  });
+
+  it("rejects unknown ranges, datetime strings and unknown params", () => {
+    expect(statsQuerySchema.safeParse({ range: "decade" }).success).toBe(false);
+    expect(
+      statsQuerySchema.safeParse({ from: "2026-01-01T00:00:00Z" }).success
+    ).toBe(false);
+    expect(statsQuerySchema.safeParse({ evil: "1" }).success).toBe(false);
+  });
+});
+
+describe("exportQuerySchema", () => {
+  it("accepts ISO bounds and empty params", () => {
+    expect(exportQuerySchema.safeParse({}).success).toBe(true);
+    expect(
+      exportQuerySchema.safeParse({
+        from: "2026-01-01T06:00:00.000Z",
+        to: "2026-01-31T05:59:59.000Z",
+      }).success
+    ).toBe(true);
+  });
+
+  it("rejects inverted ranges", () => {
+    expect(
+      exportQuerySchema.safeParse({
+        from: "2026-02-01T00:00:00.000Z",
+        to: "2026-01-01T00:00:00.000Z",
+      }).success
+    ).toBe(false);
   });
 });
 

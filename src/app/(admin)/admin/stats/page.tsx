@@ -2,10 +2,12 @@
 
 import { formatMoney } from "@/lib/money";
 import { orderStatusMeta, type OrderStatus } from "@/lib/orders";
-import type {
-  StatBreakdown,
-  StatsRangeKey,
-  StatsResponse,
+import {
+  STATS_RANGES,
+  STATS_RANGE_LABELS,
+  type StatBreakdown,
+  type StatsRangeKey,
+  type StatsResponse,
 } from "@/types/stats";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -40,21 +42,24 @@ const formatNumber = (value: number) =>
 const formatPercent = (value: number) =>
   `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
 
+// Custom-range dates are interpreted in Honduras time by the server
+// (parseDateStart), so format the input values in the same timezone
+// instead of the browser's local zone.
 const toInputDate = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Tegucigalpa",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: string) =>
+    parts.find((entry) => entry.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 };
 
-const rangeOptions: { key: StatsRangeKey; label: string }[] = [
-  { key: "day", label: "24 horas" },
-  { key: "week", label: "7 días" },
-  { key: "month", label: "30 días" },
-  { key: "year", label: "1 año" },
-  { key: "all", label: "Todo" },
-  { key: "custom", label: "Personalizado" },
-];
+const rangeOptions: { key: StatsRangeKey; label: string }[] = STATS_RANGES.map(
+  (key) => ({ key, label: STATS_RANGE_LABELS[key] })
+);
 
 const statusClasses: Record<string, string> = {
   pending: "bg-terracotta/10 text-terracotta-deep",
