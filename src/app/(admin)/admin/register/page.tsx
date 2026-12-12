@@ -46,14 +46,10 @@ const AdminRegisterPage = () => {
   const [lastOrder, setLastOrder] = useState<OrderType | null>(null);
   const [editingOrder, setEditingOrder] = useState<OrderType | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [historyPendingId, setHistoryPendingId] = useState<string | null>(
-    null
-  );
   const [cashOpen, setCashOpen] = useState(false);
   const [cashStarting, setCashStarting] = useState("0");
   const [cashCounted, setCashCounted] = useState("");
   const [cashNotes, setCashNotes] = useState("");
-  const [cashSaving, setCashSaving] = useState(false);
 
   const {
     data: products = [],
@@ -219,13 +215,15 @@ const AdminRegisterPage = () => {
     setTimeout(() => searchRef.current?.focus(), 0);
   };
 
-  const updateHistoryStatus = async (
-    order: OrderType,
-    status: "cancelled" | "paid"
-  ) => {
-    setHistoryPendingId(order.id);
-    try {
-      const response = await fetch(`/api/orders/${order.id}`, {
+  const updateHistoryStatusMutation = useMutation({
+    mutationFn: async ({
+      orderId,
+      status,
+    }: {
+      orderId: string;
+      status: "cancelled" | "paid";
+    }) => {
+      const response = await fetch(`/api/orders/${orderId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
@@ -233,19 +231,30 @@ const AdminRegisterPage = () => {
       if (!response.ok) {
         throw new Error("No se pudo actualizar la venta.");
       }
+      return status;
+    },
+    onSuccess: async (status) => {
       toast.success(
         status === "cancelled" ? "Venta cancelada." : "Venta reactivada."
       );
       await refetchHistory();
       queryClient.invalidateQueries({ queryKey: ["cash-session"] });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo actualizar."
-      );
-    } finally {
-      setHistoryPendingId(null);
-    }
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const updateHistoryStatus = (
+    order: OrderType,
+    status: "cancelled" | "paid"
+  ) => {
+    updateHistoryStatusMutation.mutate({ orderId: order.id, status });
   };
+
+  const historyPendingId = updateHistoryStatusMutation.isPending
+    ? (updateHistoryStatusMutation.variables?.orderId ?? null)
+    : null;
 
   const cancelSale = (order: OrderType) => {
     if (
@@ -258,18 +267,20 @@ const AdminRegisterPage = () => {
     void updateHistoryStatus(order, "cancelled");
   };
 
-  const saveCash = async (action: "open" | "close") => {
-    setCashSaving(true);
-    try {
+  const saveCashMutation = useMutation({
+    mutationFn: async (action: "open" | "close") => {
       const response = await fetch("/api/admin/cash-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           action === "open"
-            ? { action, startingCash: (parseTenderInput(cashStarting) ?? 0) / 100 }
+            ? {
+                action,
+                startingCash: fromCents(parseTenderInput(cashStarting) ?? 0),
+              }
             : {
                 action,
-                endingCash: (parseTenderInput(cashCounted) ?? 0) / 100,
+                endingCash: fromCents(parseTenderInput(cashCounted) ?? 0),
                 notes: cashNotes,
               }
         ),
@@ -278,10 +289,10 @@ const AdminRegisterPage = () => {
       if (!response.ok) {
         throw new Error(data?.message ?? "No se pudo actualizar la caja.");
       }
-
-      toast.success(
-        action === "open" ? "Caja abierta." : "Caja cerrada."
-      );
+      return action;
+    },
+    onSuccess: async (action) => {
+      toast.success(action === "open" ? "Caja abierta." : "Caja cerrada.");
       setCashCounted("");
       setCashNotes("");
       if (action === "close") {
@@ -291,13 +302,14 @@ const AdminRegisterPage = () => {
         await refetchCash();
       }
       queryClient.invalidateQueries({ queryKey: ["cash-session"] });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo actualizar la caja."
-      );
-    } finally {
-      setCashSaving(false);
-    }
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const saveCash = (action: "open" | "close") => {
+    saveCashMutation.mutate(action);
   };
 
   const submitOrder = useMutation({
@@ -506,7 +518,7 @@ const AdminRegisterPage = () => {
           onCountedCashChange={setCashCounted}
           notes={cashNotes}
           onNotesChange={setCashNotes}
-          isSaving={cashSaving}
+          isSaving={saveCashMutation.isPending}
           onSave={(action) => void saveCash(action)}
         />
       )}
