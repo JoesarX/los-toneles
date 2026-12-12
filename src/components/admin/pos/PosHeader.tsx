@@ -1,0 +1,88 @@
+import {
+  ArrowUpRight,
+  Banknote,
+  History,
+  Store,
+  Volume2,
+  VolumeX,
+  Wallet,
+} from "lucide-react";
+import Link from "next/link";
+
+type PosHeaderProps = {
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onOpenHistory: () => void;
+  onOpenCash: () => void;
+};
+
+export const PosHeader = ({
+  soundEnabled,
+  onToggleSound,
+  onOpenHistory,
+  onOpenCash,
+}: PosHeaderProps) => (
+  <div className="flex shrink-0 items-center justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-2.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tonel text-amber">
+        <Store className="h-4 w-4" />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate font-display text-lg font-semibold leading-tight text-tonel">
+          Registradora
+        </p>
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+          Los Toneles · Caja
+        </p>
+      </div>
+    </div>
+    <div className="flex shrink-0 items-center gap-1.5">
+      <span className="hidden items-center gap-1.5 rounded-full border border-olive/20 bg-olive/10 px-3 py-1.5 text-[10px] font-semibold text-olive xl:inline-flex">
+        <Banknote className="h-3.5 w-3.5" />
+        Solo efectivo
+      </span>
+      <button
+        type="button"
+        onClick={onToggleSound}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+          soundEnabled
+            ? "border-olive/20 bg-olive/10 text-olive"
+            : "border-tonel/15 bg-white text-espresso/40"
+        }`}
+        title={soundEnabled ? "Silenciar alertas" : "Activar sonido"}
+        aria-label={soundEnabled ? "Silenciar alertas" : "Activar sonido"}
+      >
+        {soundEnabled ? (
+          <Volume2 className="h-4 w-4" />
+        ) : (
+          <VolumeX className="h-4 w-4" />
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={onOpenHistory}
+        className="inline-flex items-center gap-1.5 rounded-full border border-tonel/15 bg-white px-3 py-2 text-[11px] font-bold text-tonel transition hover:bg-sand"
+        title="Historial de ventas"
+      >
+        <History className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Historial</span>
+      </button>
+      <button
+        type="button"
+        onClick={onOpenCash}
+        className="inline-flex items-center gap-1.5 rounded-full border border-tonel/15 bg-white px-3 py-2 text-[11px] font-bold text-tonel transition hover:bg-sand"
+        title="Cierre de caja"
+      >
+        <Wallet className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Caja</span>
+      </button>
+      <Link
+        href="/admin/orders"
+        className="inline-flex items-center gap-1.5 rounded-full bg-tonel px-3 py-2 text-[11px] font-bold text-cream transition hover:bg-tonel-deep"
+      >
+        Salir
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
+  </div>
+);
