@@ -1,0 +1,29 @@
+name: DB keepalive
+
+# Daily pings so the database does not suspend/pauses from inactivity.
+# - Production: https://los-toneles.vercel.app/api/health (SELECT 1)
+# - Preview (remediation branch alias): same endpoint on the preview deployment
+# Vercel Cron (vercel.json) covers production natively; this workflow also
+# covers the preview deployment, which Vercel Cron does not ping.
+# NOTE: scheduled workflows run from the default branch — this file takes
+# effect daily once merged there; workflow_dispatch works from any branch.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping production DB
+        run: |
+          curl -fsS --retry 2 --max-time 60 \
+            https://los-toneles.vercel.app/api/health
+          echo "production ok"
+      - name: Ping preview DB (remediation alias)
+        run: |
+          curl -fsS --retry 2 --max-time 60 \
+            https://los-toneles-git-remediation-joesarxs-projects.vercel.app/api/health
+          echo "preview ok"
