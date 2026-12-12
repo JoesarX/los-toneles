@@ -26,9 +26,15 @@ in `src/` (expected: 0 code usages — re-verify at execution time).
 2. **Schema cleanup (one commit):** remove `CashOrder` + `CashOrderItem` models and their
    relations (`Product.CashOrderItem`, `User.CashOrder`), `User.password`, `User.isCashier`
    — **only if step 1/grep confirm zero usage**. If anything uses them, STOP, report.
-3. **Baseline migration:** squash history honestly — do NOT rewrite the 2024 migrations
-   (deployed DBs have them in `_prisma_migrations`). Instead generate the *delta* migration
-   that brings a DB at the old baseline to current schema:
+3. **Baseline migration (DEVIATION, executed 2026-12-12):** no Docker/shadow Postgres on
+   the dev machine, so instead of `migrate dev` delta generation the history was
+   **squashed**: old migrations archived to `docs/db/migrations-archive/`, single
+   from-empty baseline generated with `migrate diff --from-empty` (regeneration-verified
+   byte-identical), live→cleaned delta captured read-only in
+   `docs/db/live-cleanup-delta.sql`, prod procedure in `docs/db/PROD-MIGRATION-RUNBOOK.md`.
+   Live DB introspection proved live == pre-cleanup schema exactly, so the runbook's
+   "verify empty diff → reset `_prisma_migrations` → resolve --applied" path is sound.
+   Original step 3 text (delta migration via shadow DB) retained below for reference:
    `npx prisma migrate dev --name baseline_delta_from_pt1` against the shadow DB seeded
    from the old migrations. Prefer Prisma-generated SQL over hand-written (the
    `20261115090000` hand-SQL is the smell being fixed). Include the `Orders.@@index` and,

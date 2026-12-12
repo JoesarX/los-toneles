@@ -5,9 +5,9 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 02 done — Phase 03 next.
-- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 17/17 — after Phase 02. Live spot-check: cron wrong/absent bearer → `401`, `/api/health` minimal payload ✅.
-- **Resume here:** Phase 03 step 1 (`src/lib/money.ts`).
+- **Current phase:** Phase 05 done — Phase 06 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 50/50 — after Phase 05. Prisma `validate` ✅; baseline regen byte-identical ✅; live→cleaned delta captured (drops only) ✅.
+- **Resume here:** Phase 06 (stats route read-first list).
 - **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
@@ -17,9 +17,9 @@
 |---|---|---|---|---|
 | 01 Safety net (CI, tests harness, `.env.example`, reviewer agent) | `phases/01-safety-net.md` | ☑ done | `0d7f313` (plan), Phase 01 commit | self-reviewed by orchestrator (reviewer agent defined; first live use Phase 02) |
 | 02 Auth & input hardening (C1 cron, C4 comments, C5 products, +health/CSV/upload/cash-race) | `phases/02-auth-and-input-hardening.md` | ☑ done | `607bc5a`, `738236c` (+cron log fix) | ✅ SIGN-OFF (explore reviewer; Lows: strict-reject vs "ignored" wording, malformed-JSON→500, close-race pre-existing, PNG sig prefix-only — all non-blocking) |
-| 03 Money: server-side recompute (C2) | `phases/03-money-server-recompute.md` | ☐ not started | — | — |
-| 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☐ not started | — | — |
-| 05 DB baseline migration (C3) | `phases/05-db-baseline-migration.md` | ☐ not started | — | — |
+| 03 Money: server-side recompute (C2) | `phases/03-money-server-recompute.md` | ☑ done | `55a6d4a`, `5c40114` | ✅ reviewer caught Critical Decimal bug → fixed + regression tests (Decimal fixture, free-options block, PUT derivation) |
+| 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☑ done | `9d05439`, `bb78539`, `b9a6295` | ✅ reviewer caught signed-formatMoney regression (cash shortage showed L.0.00) → fixed + tests; corrupt-v1 sanitize via custom merge |
+| 05 DB baseline migration (C3) | `phases/05-db-baseline-migration.md` | ☑ done (deviation: squash-baseline, no shadow DB available) | schema + baseline commits | self-verified vs live introspection; **prod application is USER-GATED** — see `docs/db/PROD-MIGRATION-RUNBOOK.md` |
 | 06 Stats performance (H3b) | `phases/06-stats-performance.md` | ☐ not started | — | — |
 | 07 POS decomposition (H3a) | `phases/07-pos-decomposition.md` | ☐ not started | — | — |
 | 08 Deps & config (H4) | `phases/08-deps-and-config.md` | ☐ not started | — | — |
@@ -39,6 +39,16 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 | 2026-12-12 | next-auth v5 / Prisma major upgrades in scope? | **No** — separate optional spike after Phase 08 | ✅ **User approved useful majors** (2026-12-12). Evidence-scoped in Phase 08b: Next 16.4.6→16.5.1 (minor — you *are* on current Next major), Prisma 5.2→7.10.1, `@vercel/blob` already latest (2.9.0), **next-auth v5 deferred — only `5.0.0-beta.32` exists; installed 4.24.15 is latest stable** |
 
 ## Session notes (≤1 paragraph each; newest first)
+
+### 2026-12-12 — Phase 05 done (executed, squash deviation)
+Live DB introspection (read-only `migrate diff`): live == pre-cleanup schema exactly;
+post-cleanup delta = drop CashOrder/CashOrderItem + User.isCashier/password only
+(saved to `docs/db/live-cleanup-delta.sql`). Schema cleaned; 2024 migrations archived to
+`docs/db/migrations-archive/`; new from-empty baseline `20261212120000_baseline`
+(regen-verified). **Nothing applied to any DB.** Prod application = user executes
+`docs/db/PROD-MIGRATION-RUNBOOK.md` at deploy time (backup → delta → resolve --applied).
+Preview deploys are safe meanwhile: client ignores extra tables/columns.
+
 
 ### 2026-12-12 — Phase 02 done (executed)
 Zod direct dep (4.6.7) + `src/lib/schemas/` (comments/products/admin/shared+tests).
