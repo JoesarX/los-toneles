@@ -42,6 +42,17 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 
 ## Session notes (≤1 paragraph each; newest first)
 
+### 2026-12-12 — Post-closeout: CRON_SECRET set + visual rule codified
+User completed `vercel login`; `CRON_SECRET` generated and added to Vercel
+**Production + Preview** (verified via `vercel env ls`) and to local `.env`.
+Local Node upgraded via winget to **22.24.0** (system-wide; Prisma 7 local dev unblocked).
+User rule codified: **every UI change requires visual + workflow verification at all
+widths** — written into `AGENTS.md` (mandatory section with harness protocol, overflow
+metrics, contrast numbers, edge cases, session-minting note) and into the reviewer
+agent (`.opencode/agents/reviewer.md` criterion 5). The push carrying this change also
+triggers the first Preview deployment with `CRON_SECRET` present.
+
+
 ### 2026-12-12 — Post-remediation visual pass (admin)
 Harness: system Edge via playwright-core (TEMP), minted local NextAuth session (admin
 user via DB lookup; jwt callback re-reads isAdmin from DB), 54 route×width
