@@ -48,7 +48,7 @@ export const OrderHistoryModal = ({
       >
         <div className="flex shrink-0 items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta">
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-deep">
               <History className="h-3.5 w-3.5" />
               Ventas recientes
             </p>
@@ -62,7 +62,7 @@ export const OrderHistoryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-espresso/45 transition hover:bg-sand hover:text-tonel"
+            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar historial"
           >
             <X className="h-4 w-4" />
@@ -78,7 +78,7 @@ export const OrderHistoryModal = ({
               />
             ))
           ) : orders.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-sand-deep px-4 py-10 text-center text-xs text-espresso/40">
+            <p className="rounded-2xl border border-dashed border-sand-deep px-4 py-10 text-center text-xs text-espresso/65">
               Todavía no hay ventas registradas en caja.
             </p>
           ) : (
@@ -103,7 +103,7 @@ export const OrderHistoryModal = ({
                         #{orderRef(order.id)} ·{" "}
                         {order.customerName || "Cliente en local"}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-espresso/45">
+                      <p className="mt-0.5 text-[10px] text-espresso/65">
                         {orderDateTime(order.createdAt)} · {itemCount}{" "}
                         {itemCount === 1 ? "artículo" : "artículos"}
                       </p>
@@ -124,7 +124,7 @@ export const OrderHistoryModal = ({
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-sand/70 pt-2">
-                    <p className="min-w-0 flex-1 truncate text-[10px] text-espresso/55">
+                    <p className="min-w-0 flex-1 truncate text-[10px] text-espresso/65">
                       {items.length > 0
                         ? items
                             .slice(0, 3)
@@ -153,7 +153,7 @@ export const OrderHistoryModal = ({
                           type="button"
                           onClick={() => onCancel(order)}
                           disabled={pending}
-                          className="inline-flex items-center gap-1 rounded-lg border border-terracotta/20 px-2.5 py-1.5 text-[10px] font-bold text-terracotta transition hover:bg-terracotta/10 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-terracotta/20 px-2.5 py-1.5 text-[10px] font-bold text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
                         >
                           {pending ? (
                             <Loader2 className="h-3 w-3 animate-spin" />

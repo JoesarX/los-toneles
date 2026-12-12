@@ -106,14 +106,14 @@ const AdminCommentsPage = () => {
   return (
     <div>
       <div>
-        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta">
+        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
           <span className="h-px w-8 bg-terracotta/60" />
           Opiniones
         </p>
         <h1 className="mt-2 font-display text-4xl font-semibold text-tonel sm:text-5xl">
           Comentarios
         </h1>
-        <p className="mt-1 text-sm text-espresso/55">
+        <p className="mt-1 text-sm text-espresso/65">
           Lo que los clientes dicen de la experiencia y la comida.
         </p>
       </div>
@@ -134,7 +134,7 @@ const AdminCommentsPage = () => {
             key={stat.label}
             className="rounded-2xl border border-sand bg-white/70 p-4"
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
             </p>
             <p className="mt-1 font-display text-2xl font-semibold text-tonel">
@@ -146,7 +146,7 @@ const AdminCommentsPage = () => {
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <div className="flex flex-1 items-center gap-2 rounded-2xl border border-sand bg-white/70 px-4 py-2.5">
-          <Search className="h-4 w-4 text-espresso/35" />
+          <Search className="h-4 w-4 text-espresso/65" />
           <input
             type="search"
             value={search}
@@ -155,7 +155,7 @@ const AdminCommentsPage = () => {
               setPage(1);
             }}
             placeholder="Buscar por título, comentario o correo..."
-            className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/35"
+            className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
           />
         </div>
         <select
@@ -189,7 +189,7 @@ const AdminCommentsPage = () => {
           <p className="mt-3 font-display text-2xl font-semibold text-tonel">
             Sin comentarios
           </p>
-          <p className="mt-1 text-sm text-espresso/50">
+          <p className="mt-1 text-sm text-espresso/65">
             Prueba otra búsqueda o espera nuevas opiniones.
           </p>
         </div>
@@ -206,7 +206,7 @@ const AdminCommentsPage = () => {
                     <h2 className="truncate font-display text-xl font-semibold text-tonel">
                       {comment.title}
                     </h2>
-                    <p className="mt-0.5 truncate text-[11px] text-espresso/45">
+                    <p className="mt-0.5 truncate text-[11px] text-espresso/65">
                       {comment.userEmail} · {formatDate(comment.createdAt)}
                     </p>
                   </div>
@@ -221,13 +221,13 @@ const AdminCommentsPage = () => {
 
                 <div className="mt-4 flex flex-wrap gap-4 border-t border-sand/80 pt-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/40">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
                       Web
                     </p>
                     <Stars value={comment.ratingWeb} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/40">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
                       Comida
                     </p>
                     <Stars value={comment.ratingFood} />

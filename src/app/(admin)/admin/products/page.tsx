@@ -113,20 +113,20 @@ const AdminProductsPage = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
             <span className="h-px w-8 bg-terracotta/60" />
             Catálogo
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold text-tonel sm:text-5xl">
             Productos
           </h1>
-          <p className="mt-1 text-sm text-espresso/55">
+          <p className="mt-1 text-sm text-espresso/65">
             Administra el menú, visibilidad y destacados.
           </p>
         </div>
         <Link
           href="/admin/products/add-product"
-          className="inline-flex w-fit items-center gap-2 rounded-full bg-terracotta px-5 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep"
+          className="inline-flex w-fit items-center gap-2 rounded-full bg-terracotta-deep px-5 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep"
         >
           <Plus className="h-4 w-4" />
           Nuevo producto
@@ -144,7 +144,7 @@ const AdminProductsPage = () => {
             key={stat.label}
             className="rounded-2xl border border-sand bg-white/70 p-4"
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
             </p>
             <p className="mt-1 font-display text-2xl font-semibold text-tonel">
@@ -156,13 +156,13 @@ const AdminProductsPage = () => {
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 items-center gap-2 rounded-2xl border border-sand bg-white/70 px-4 py-2.5">
-          <Search className="h-4 w-4 text-espresso/35" />
+          <Search className="h-4 w-4 text-espresso/65" />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar producto..."
-            className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/35"
+            className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ const AdminProductsPage = () => {
           <p className="mt-3 font-display text-2xl font-semibold text-tonel">
             Sin productos
           </p>
-          <p className="mt-1 text-sm text-espresso/50">
+          <p className="mt-1 text-sm text-espresso/65">
             Prueba otra búsqueda o agrega un producto nuevo.
           </p>
         </div>
@@ -265,7 +265,7 @@ const AdminProductsPage = () => {
                       <h2 className="truncate font-display text-xl font-semibold text-tonel">
                         {product.title}
                       </h2>
-                      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-espresso/35">
+                      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-espresso/65">
                         {product.catSlug}
                         {product.options && product.options.length > 0
                           ? ` · ${product.options.length} opciones`
@@ -273,13 +273,13 @@ const AdminProductsPage = () => {
                       </p>
                     </div>
                     {updating && (
-                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-terracotta" />
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-terracotta-deep" />
                     )}
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-espresso/55">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-espresso/65">
                     {product.desc}
                   </p>
-                  <p className="mt-3 text-sm font-bold text-terracotta">
+                  <p className="mt-3 text-sm font-bold text-terracotta-deep">
                     {priceLabel(product)}
                   </p>
 
@@ -315,7 +315,7 @@ const AdminProductsPage = () => {
                       disabled={updating}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
                         product.isFeatured
-                          ? "border-amber/40 bg-amber/15 text-terracotta"
+                          ? "border-amber/40 bg-amber/15 text-terracotta-deep"
                           : "border-tonel/15 text-tonel hover:bg-sand"
                       }`}
                       title={
@@ -350,7 +350,7 @@ const AdminProductsPage = () => {
                       disabled={updating}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
                         product.isSoldOut
-                          ? "border-terracotta/30 bg-terracotta/10 text-terracotta"
+                          ? "border-terracotta/30 bg-terracotta/10 text-terracotta-deep"
                           : "border-tonel/15 text-tonel hover:bg-sand"
                       }`}
                       title={
@@ -381,7 +381,7 @@ const AdminProductsPage = () => {
                         }
                       }}
                       disabled={deleting}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta transition hover:bg-terracotta/10 disabled:opacity-50"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
                       title="Eliminar producto"
                     >
                       {deleting ? (

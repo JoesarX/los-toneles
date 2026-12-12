@@ -42,6 +42,24 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 
 ## Session notes (≤1 paragraph each; newest first)
 
+### 2026-12-12 — Post-remediation visual pass (admin)
+Harness: system Edge via playwright-core (TEMP), minted local NextAuth session (admin
+user via DB lookup; jwt callback re-reads isAdmin from DB), 54 route×width
+shots (320–1440) + modal captures + overflow metrics. Findings fixed: POS header
+truncation/overflow ≤430px (wrap, subtitle/icon-only under 430px), online-orders strip
+overflow @320 (wrap: cards drop to second row on mobile), catalog cards @<640
+(horizontal→vertical card so prices never truncate), OptionPicker/CashSession modals
+had no max-h/scroll (tall content unreachable → capped 92dvh + scroll), admin nav
+right-edge fade affordance + tighter mobile pills. Contrast (measured): espresso
+≤55% text 2.4–3.6:1 → /65 (~4.9:1) across admin scope (143 replacements), terracotta
+text→terracotta-deep, solid terracotta buttons→terracotta-deep (white text 4.0→5.6:1),
+"ADMINISTRACIÓN" cream/45→/70. Re-verified: overflow 0 at all widths, screenshots
+inspected @320/375/768/1280, gates green. Node: user machine upgraded to 22.24 via
+winget (system Node now 22). Vercel: CLI token invalid; piped `vercel login` reached
+GitHub approval wait but timed out without approval — **CRON_SECRET still pending**:
+user runs `vercel login` (browser approve), then an agent can add the secret.
+
+
 ### 2026-12-12 — Phase 10 done: remediation complete
 Clean-install proof (rm node_modules + generated client → `npm ci` → all gates green,
 54 tests), runtime checks against the built server (cron fail-closed 500 without

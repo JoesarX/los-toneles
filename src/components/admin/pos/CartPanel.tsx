@@ -93,7 +93,7 @@ export const CartPanel = ({
         <h2 className="font-display text-xl font-semibold leading-tight text-tonel">
           {editingOrder ? "Editar venta" : "Venta actual"}
         </h2>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-espresso/40">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-espresso/65">
           {cartItemCount} {cartItemCount === 1 ? "artículo" : "artículos"}
         </p>
       </div>
@@ -101,7 +101,7 @@ export const CartPanel = ({
         <button
           type="button"
           onClick={onClearCart}
-          className="text-[10px] font-bold text-terracotta transition hover:text-terracotta-deep"
+          className="text-[10px] font-bold text-terracotta-deep transition hover:text-terracotta-deep"
         >
           Vaciar
         </button>
@@ -143,7 +143,7 @@ export const CartPanel = ({
         ) : (
           <div className="rounded-xl border border-dashed border-sand-deep px-4 py-6 text-center">
             <ShoppingBag className="mx-auto h-5 w-5 text-espresso/25" />
-            <p className="mt-2 text-[11px] text-espresso/45">
+            <p className="mt-2 text-[11px] text-espresso/65">
               Agrega productos para comenzar.
             </p>
           </div>
@@ -169,11 +169,11 @@ export const CartPanel = ({
                 {item.title}
               </p>
               {item.optionTitle && (
-                <p className="truncate text-[10px] text-espresso/45">
+                <p className="truncate text-[10px] text-espresso/65">
                   {item.optionTitle}
                 </p>
               )}
-              <p className="text-[11px] font-semibold text-espresso/50">
+              <p className="text-[11px] font-semibold text-espresso/65">
                 {formatMoney(item.subtotal)}
               </p>
             </div>
@@ -200,7 +200,7 @@ export const CartPanel = ({
               <button
                 type="button"
                 onClick={() => onRemoveItem(item)}
-                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-md text-espresso/35 transition hover:bg-terracotta/10 hover:text-terracotta"
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-md text-espresso/65 transition hover:bg-terracotta/10 hover:text-terracotta-deep"
                 aria-label={`Eliminar ${item.title}`}
               >
                 <Trash2 className="h-3 w-3" />
@@ -214,7 +214,7 @@ export const CartPanel = ({
     <div className="mt-2 shrink-0 border-t border-sand pt-2">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/45">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
             Total
           </p>
           <p className="font-display text-4xl font-semibold leading-none text-tonel">
@@ -222,12 +222,12 @@ export const CartPanel = ({
           </p>
         </div>
         <div className="pb-0.5 text-right">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/45">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
             Cambio
           </p>
           <p
             className={`font-display text-xl font-semibold leading-tight ${
-              cashValid ? "text-olive" : "text-espresso/35"
+              cashValid ? "text-olive" : "text-espresso/65"
             }`}
           >
             {formatMoney(cashValid ? fromCents(changeCents) : 0)}
@@ -235,7 +235,7 @@ export const CartPanel = ({
         </div>
       </div>
       {cashGiven.trim() !== "" && !cashValid && totalCents > 0 && (
-        <p className="text-[10px] font-semibold text-terracotta">
+        <p className="text-[10px] font-semibold text-terracotta-deep">
           Falta {formatMoney(fromCents(totalCents - (tenderCents ?? 0)))}{" "}
           para cubrir el total.
         </p>
@@ -249,7 +249,7 @@ export const CartPanel = ({
         onChange={(event) => onCustomerNameChange(event.target.value)}
         placeholder="Cliente"
         aria-label="Nombre del cliente"
-        className="min-w-0 rounded-lg border border-sand bg-cream/60 px-2.5 py-2 text-xs text-espresso outline-none transition placeholder:text-espresso/35 focus:border-terracotta"
+        className="min-w-0 rounded-lg border border-sand bg-cream/60 px-2.5 py-2 text-xs text-espresso outline-none transition placeholder:text-espresso/65 focus:border-terracotta"
       />
       <input
         type="text"
@@ -257,7 +257,7 @@ export const CartPanel = ({
         onChange={(event) => onNotesChange(event.target.value)}
         placeholder="Nota"
         aria-label="Nota de la venta"
-        className="min-w-0 rounded-lg border border-sand bg-cream/60 px-2.5 py-2 text-xs text-espresso outline-none transition placeholder:text-espresso/35 focus:border-terracotta"
+        className="min-w-0 rounded-lg border border-sand bg-cream/60 px-2.5 py-2 text-xs text-espresso outline-none transition placeholder:text-espresso/65 focus:border-terracotta"
       />
     </div>
 
@@ -276,7 +276,7 @@ export const CartPanel = ({
       type="button"
       onClick={onSubmit}
       disabled={cart.length === 0 || !cashValid || isSubmitting}
-      className="mt-2 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-terracotta px-4 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-50"
+      className="mt-2 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-terracotta-deep px-4 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isSubmitting ? (
         <>

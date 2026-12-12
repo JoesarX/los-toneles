@@ -65,21 +65,21 @@ const statusClasses: Record<string, string> = {
   pending: "bg-terracotta/10 text-terracotta-deep",
   ready: "bg-amber/15 text-espresso/65",
   paid: "bg-olive/10 text-olive",
-  cancelled: "bg-espresso/5 text-espresso/45",
+  cancelled: "bg-espresso/5 text-espresso/65",
 };
 
 const toneClasses: Record<string, string> = {
   tonel: "bg-tonel/10 text-tonel",
-  terracotta: "bg-terracotta/10 text-terracotta",
+  terracotta: "bg-terracotta/10 text-terracotta-deep",
   olive: "bg-olive/10 text-olive",
   amber: "bg-amber/15 text-espresso/65",
-  espresso: "bg-espresso/5 text-espresso/55",
+  espresso: "bg-espresso/5 text-espresso/65",
 };
 
 const ChangeBadge = ({ value }: { value: number | null }) => {
   if (value === null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-espresso/35">
+      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-espresso/65">
         Sin comparación
       </span>
     );
@@ -91,12 +91,12 @@ const ChangeBadge = ({ value }: { value: number | null }) => {
   return (
     <span
       className={`inline-flex items-center gap-1 text-[10px] font-bold ${
-        positive ? "text-olive" : "text-terracotta"
+        positive ? "text-olive" : "text-terracotta-deep"
       }`}
     >
       <Icon className="h-3 w-3" />
       {formatPercent(value)}
-      <span className="font-semibold text-espresso/35">vs. anterior</span>
+      <span className="font-semibold text-espresso/65">vs. anterior</span>
     </span>
   );
 };
@@ -118,7 +118,7 @@ const StatCard = ({
 }) => (
   <div className="rounded-3xl border border-sand bg-white/75 p-4 shadow-sm sm:p-5">
     <div className="flex items-start justify-between gap-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
         {label}
       </p>
       <span
@@ -131,7 +131,7 @@ const StatCard = ({
       {value}
     </p>
     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-      <p className="text-[11px] text-espresso/45">{hint}</p>
+      <p className="text-[11px] text-espresso/65">{hint}</p>
       {change !== undefined && <ChangeBadge value={change} />}
     </div>
   </div>
@@ -153,14 +153,14 @@ const SectionCard = ({
   >
     <div>
       <h2 className="font-display text-xl font-semibold text-tonel">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-xs text-espresso/45">{subtitle}</p>}
+      {subtitle && <p className="mt-0.5 text-xs text-espresso/65">{subtitle}</p>}
     </div>
     <div className="mt-4">{children}</div>
   </section>
 );
 
 const EmptyBlock = ({ children }: { children: React.ReactNode }) => (
-  <p className="rounded-2xl border border-dashed border-sand-deep px-4 py-8 text-center text-xs text-espresso/40">
+  <p className="rounded-2xl border border-dashed border-sand-deep px-4 py-8 text-center text-xs text-espresso/65">
     {children}
   </p>
 );
@@ -178,7 +178,7 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
   return (
     <div className="min-w-0">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold text-espresso/45">
+        <p className="text-[11px] font-semibold text-espresso/65">
           Ingresos por periodo
         </p>
         <p className="shrink-0 text-right text-[11px] font-bold text-tonel">
@@ -214,7 +214,7 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
                     )} · ${point.orders} órdenes`}
                   />
                 </div>
-                <span className="flex h-4 w-full items-center justify-center overflow-hidden whitespace-nowrap text-[9px] font-semibold text-espresso/40">
+                <span className="flex h-4 w-full items-center justify-center overflow-hidden whitespace-nowrap text-[9px] font-semibold text-espresso/65">
                   {showLabel ? compactTimelineLabel(point.label) : ""}
                 </span>
               </div>
@@ -223,7 +223,7 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
         </div>
       </div>
       {data.timeline.every((point) => point.orders === 0) && (
-        <p className="mt-2 text-center text-[11px] text-espresso/35">
+        <p className="mt-2 text-center text-[11px] text-espresso/65">
           Sin ventas pagadas en este periodo.
         </p>
       )}
@@ -266,7 +266,7 @@ const BreakdownList = ({
               }}
             />
           </div>
-          <p className="mt-1 text-[10px] text-espresso/40">
+          <p className="mt-1 text-[10px] text-espresso/65">
             {metric === "revenue"
               ? `${formatNumber(item.orders)} órdenes`
               : formatMoney(item.revenue)}
@@ -469,11 +469,11 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                           <p className="truncate text-xs font-bold text-tonel">
                             {product.title}
                           </p>
-                          <p className="shrink-0 text-xs font-bold text-terracotta">
+                          <p className="shrink-0 text-xs font-bold text-terracotta-deep">
                             {formatMoney(product.revenue)}
                           </p>
                         </div>
-                        <div className="mt-1 flex items-center justify-between gap-3 text-[10px] text-espresso/40">
+                        <div className="mt-1 flex items-center justify-between gap-3 text-[10px] text-espresso/65">
                           <span>
                             {formatNumber(product.quantity)} unidades ·{" "}
                             {formatNumber(product.orders)} órdenes
@@ -519,12 +519,12 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                     <p className="truncate text-xs font-bold text-tonel">
                       {customer.name}
                     </p>
-                    <p className="truncate text-[10px] text-espresso/40">
+                    <p className="truncate text-[10px] text-espresso/65">
                       {customer.email || "Sin correo"} ·{" "}
                       {formatNumber(customer.orders)} órdenes
                     </p>
                   </div>
-                  <p className="shrink-0 text-xs font-bold text-terracotta">
+                  <p className="shrink-0 text-xs font-bold text-terracotta-deep">
                     {formatMoney(customer.revenue)}
                   </p>
                 </div>
@@ -545,7 +545,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
               <div
                 key={hour.hour}
                 className={`rounded-xl border border-sand/70 px-1.5 py-2 text-center ${
-                  intensity > 0.45 ? "text-white" : "text-espresso/55"
+                  intensity > 0.45 ? "text-white" : "text-espresso/65"
                 }`}
                 style={{
                   backgroundColor:
@@ -577,7 +577,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
               <thead>
-                <tr className="border-b border-sand text-[10px] font-bold uppercase tracking-wide text-espresso/35">
+                <tr className="border-b border-sand text-[10px] font-bold uppercase tracking-wide text-espresso/65">
                   <th className="pb-2 pr-3">Orden</th>
                   <th className="pb-2 pr-3">Cliente</th>
                   <th className="pb-2 pr-3">Origen</th>
@@ -595,23 +595,23 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                       key={order.id}
                       className="border-b border-sand/60 text-xs last:border-0"
                     >
-                      <td className="py-2.5 pr-3 font-mono text-[11px] text-espresso/45">
+                      <td className="py-2.5 pr-3 font-mono text-[11px] text-espresso/65">
                         #{order.id.slice(-5).toUpperCase()}
                       </td>
                       <td className="max-w-40 truncate py-2.5 pr-3 font-semibold text-tonel">
                         {order.label}
                       </td>
-                      <td className="py-2.5 pr-3 text-espresso/55">
+                      <td className="py-2.5 pr-3 text-espresso/65">
                         {order.source === "register" ? "Caja" : "En línea"}
                       </td>
-                      <td className="py-2.5 pr-3 text-espresso/55">
+                      <td className="py-2.5 pr-3 text-espresso/65">
                         {formatNumber(order.items)}
                       </td>
                       <td className="py-2.5 pr-3">
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
                             statusClasses[order.status] ??
-                            "bg-espresso/5 text-espresso/50"
+                            "bg-espresso/5 text-espresso/65"
                           }`}
                         >
                           {meta?.label ?? order.status}
@@ -686,14 +686,14 @@ const AdminStatsPage = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
             <span className="h-px w-8 bg-terracotta/60" />
             Panel de control
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold text-tonel sm:text-5xl">
             Estadísticas
           </h1>
-          <p className="mt-1 text-sm text-espresso/55">
+          <p className="mt-1 text-sm text-espresso/65">
             Ventas, productos, clientes y rendimiento del negocio.
           </p>
         </div>
@@ -746,7 +746,7 @@ const AdminStatsPage = () => {
 
         {range === "custom" && (
           <div className="mt-3 flex flex-col gap-2 border-t border-sand pt-3 sm:flex-row sm:items-end">
-            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/40">
+            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/65">
               Desde
               <input
                 type="date"
@@ -756,7 +756,7 @@ const AdminStatsPage = () => {
                 className="rounded-xl border border-sand bg-cream/60 px-3 py-2 text-xs font-semibold text-tonel outline-none focus:border-terracotta"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/40">
+            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/65">
               Hasta
               <input
                 type="date"
@@ -767,14 +767,14 @@ const AdminStatsPage = () => {
               />
             </label>
             {customInvalid && (
-              <p className="pb-2 text-[11px] font-semibold text-terracotta">
+              <p className="pb-2 text-[11px] font-semibold text-terracotta-deep">
                 La fecha inicial debe ser anterior o igual a la final.
               </p>
             )}
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-sand/70 pt-3 text-[10px] font-semibold text-espresso/35">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-sand/70 pt-3 text-[10px] font-semibold text-espresso/65">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-3.5 w-3.5" />
             {data?.range.label ?? "Selecciona un periodo"}
@@ -814,7 +814,7 @@ const AdminStatsPage = () => {
                 className="h-32 animate-pulse rounded-3xl border border-sand bg-white/50"
               />
             ))}
-            <div className="col-span-full flex items-center justify-center gap-2 py-8 text-xs font-semibold text-espresso/40">
+            <div className="col-span-full flex items-center justify-center gap-2 py-8 text-xs font-semibold text-espresso/65">
               <Loader2 className="h-4 w-4 animate-spin" />
               Calculando estadísticas...
             </div>

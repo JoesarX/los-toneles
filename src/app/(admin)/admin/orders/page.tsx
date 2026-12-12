@@ -34,7 +34,7 @@ const columns: {
   {
     status: "pending",
     accent: "border-t-terracotta",
-    dot: "bg-terracotta",
+    dot: "bg-terracotta-deep",
   },
   { status: "ready", accent: "border-t-amber", dot: "bg-amber" },
   { status: "paid", accent: "border-t-olive", dot: "bg-olive" },
@@ -96,7 +96,7 @@ const OrderCard = ({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-tonel">{title}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-espresso/45">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-espresso/65">
             <Clock className="h-3 w-3" />
             {timeLabel(order.createdAt)}
             <span aria-hidden="true">·</span>
@@ -145,7 +145,7 @@ const OrderCard = ({
                 <span className="font-bold text-tonel">{item.quantity}×</span>{" "}
                 {item.title}
                 {item.optionTitle ? (
-                  <span className="block pl-5 text-[10px] text-espresso/45">
+                  <span className="block pl-5 text-[10px] text-espresso/65">
                     {item.optionTitle}
                   </span>
                 ) : null}
@@ -156,10 +156,10 @@ const OrderCard = ({
             </div>
           ))
         ) : (
-          <p className="text-xs text-espresso/45">Sin artículos registrados.</p>
+          <p className="text-xs text-espresso/65">Sin artículos registrados.</p>
         )}
         {items.length > 3 && (
-          <p className="text-[11px] font-semibold text-espresso/45">
+          <p className="text-[11px] font-semibold text-espresso/65">
             +{items.length - 3} más
           </p>
         )}
@@ -173,21 +173,21 @@ const OrderCard = ({
 
       <div className="mt-3 flex items-end justify-between border-t border-sand/70 pt-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
             Total
           </p>
           <p className="font-display text-xl font-semibold text-tonel">
             {formatMoney(order.price)}
           </p>
           {isRegister && order.changeGiven !== null && order.changeGiven !== undefined && (
-            <p className="mt-0.5 text-[11px] text-espresso/45">
+            <p className="mt-0.5 text-[11px] text-espresso/65">
               Recibido {formatMoney(order.amountPaid ?? 0)} · Cambio{" "}
               {formatMoney(order.changeGiven)}
             </p>
           )}
         </div>
         {meta && (
-          <span className="text-[10px] font-semibold text-espresso/35">
+          <span className="text-[10px] font-semibold text-espresso/65">
             {meta.label}
           </span>
         )}
@@ -225,7 +225,7 @@ const OrderCard = ({
             type="button"
             onClick={() => onChange("cancelled")}
             disabled={pendingStatus === "cancelled"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta transition hover:bg-terracotta/10 disabled:opacity-60"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-60"
             aria-label="Cancelar pedido"
             title="Cancelar pedido"
           >
@@ -340,14 +340,14 @@ const AdminOrdersPage = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
             <span className="h-px w-8 bg-terracotta/60" />
             Sala de órdenes
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold text-tonel sm:text-5xl">
             Órdenes
           </h1>
-          <p className="mt-1 text-sm text-espresso/55">
+          <p className="mt-1 text-sm text-espresso/65">
             Pedidos en línea y de caja en un solo lugar.
           </p>
         </div>
@@ -393,7 +393,7 @@ const AdminOrdersPage = () => {
             label: "Pendientes hoy",
             value: todayOrders.filter((o) => o.status === "pending").length,
             hint: "por preparar",
-            className: "text-terracotta",
+            className: "text-terracotta-deep",
           },
           {
             label: "Canceladas hoy",
@@ -406,28 +406,28 @@ const AdminOrdersPage = () => {
             key={stat.label}
             className="rounded-2xl border border-sand bg-white/70 p-4"
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/40">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
             </p>
             <p className={`mt-1 font-display text-2xl font-semibold ${stat.className}`}>
               {stat.value}
             </p>
-            <p className="text-[11px] text-espresso/40">{stat.hint}</p>
+            <p className="text-[11px] text-espresso/65">{stat.hint}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-6 flex items-center gap-2 rounded-2xl border border-sand bg-white/70 px-4 py-2.5">
-        <Search className="h-4 w-4 text-espresso/35" />
+        <Search className="h-4 w-4 text-espresso/65" />
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar por cliente, correo, número o platillo..."
-          className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/35"
+          className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
         />
         {dataUpdatedAt > 0 && (
-          <span className="hidden shrink-0 text-[10px] font-semibold text-espresso/35 sm:block">
+          <span className="hidden shrink-0 text-[10px] font-semibold text-espresso/65 sm:block">
             {new Date(dataUpdatedAt).toLocaleTimeString("es-HN", {
               hour: "2-digit",
               minute: "2-digit",
@@ -476,7 +476,7 @@ const AdminOrdersPage = () => {
                     <span className={`h-2 w-2 rounded-full ${column.dot}`} />
                     <h2 className="text-sm font-bold text-tonel">{meta.label}</h2>
                   </div>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-espresso/50">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-espresso/65">
                     {columnOrders.length}
                   </span>
                 </div>
@@ -498,7 +498,7 @@ const AdminOrdersPage = () => {
                       />
                     ))
                   ) : (
-                    <p className="rounded-xl border border-dashed border-sand-deep/60 px-3 py-8 text-center text-xs text-espresso/40">
+                    <p className="rounded-xl border border-dashed border-sand-deep/60 px-3 py-8 text-center text-xs text-espresso/65">
                       Sin órdenes
                     </p>
                   )}

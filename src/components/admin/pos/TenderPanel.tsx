@@ -25,7 +25,7 @@ export const TenderPanel = ({
     <div className="flex items-center justify-between gap-2">
       <label
         htmlFor="cash-given"
-        className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/45"
+        className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65"
       >
         Efectivo recibido
       </label>
@@ -33,14 +33,14 @@ export const TenderPanel = ({
         <button
           type="button"
           onClick={onClearCash}
-          className="text-[9px] font-bold text-terracotta transition hover:text-terracotta-deep"
+          className="text-[9px] font-bold text-terracotta-deep transition hover:text-terracotta-deep"
         >
           Limpiar
         </button>
       )}
     </div>
     <div className="mt-1 flex items-center gap-2 rounded-lg border border-sand bg-white px-2.5 py-2 focus-within:border-terracotta">
-      <span className="text-xs font-bold text-espresso/40">L.</span>
+      <span className="text-xs font-bold text-espresso/65">L.</span>
       <input
         id="cash-given"
         type="text"
@@ -74,7 +74,7 @@ export const TenderPanel = ({
             >
               <span>L.{bill}</span>
               {count > 0 && (
-                <span className="rounded-full bg-terracotta px-1 text-[8px] text-white">
+                <span className="rounded-full bg-terracotta-deep px-1 text-[8px] text-white">
                   ×{count}
                 </span>
               )}
@@ -83,7 +83,7 @@ export const TenderPanel = ({
               <button
                 type="button"
                 onClick={() => onRemoveBill(bill)}
-                className="w-4 shrink-0 border-l border-terracotta/20 text-[11px] font-bold text-terracotta transition hover:bg-terracotta/15"
+                className="w-4 shrink-0 border-l border-terracotta/20 text-[11px] font-bold text-terracotta-deep transition hover:bg-terracotta/15"
                 aria-label={`Quitar billete de ${bill} lempiras`}
               >
                 −

@@ -48,7 +48,7 @@ const IncomingOrderToast = ({ order }: { order: OrderType }) => {
         {order.customerName || order.userEmail || "Cliente"} ·{" "}
         {formatMoney(order.price)}
       </p>
-      <p className="mt-0.5 text-[11px] text-espresso/45">
+      <p className="mt-0.5 text-[11px] text-espresso/65">
         {itemCount} {itemCount === 1 ? "artículo" : "artículos"} ·{" "}
         {orderTime(order.createdAt)}
       </p>
