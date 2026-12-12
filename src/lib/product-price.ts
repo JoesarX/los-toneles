@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/money";
 import type { ProductType } from "@/types/types";
 
 /**
@@ -14,4 +15,15 @@ export function getProductUnitPrice(product: ProductType): number {
       : Number(product.price);
 
   return Number.isFinite(value) ? value : 0;
+}
+
+export function getProductPriceLabel(product: ProductType): string {
+  if (product.options && product.options.length > 0) {
+    const lowest = Math.min(
+      ...product.options.map((option) => option.additionalPrice)
+    );
+    return `Desde ${formatMoney(lowest)}`;
+  }
+
+  return formatMoney(product.price);
 }

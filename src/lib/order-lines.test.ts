@@ -17,7 +17,7 @@ const product = (overrides: Partial<DbProductForPricing>): DbProductForPricing =
 
 describe("priceLinesFromProducts", () => {
   it("prices base-price lines when the DB row carries a Prisma Decimal", async () => {
-    const { Prisma } = await import("@prisma/client");
+    const { Prisma } = await import("@/generated/prisma/client");
     const result = priceLinesFromProducts(
       [product({ price: new Prisma.Decimal("45.10"), options: [] })],
       [{ id: "p1", quantity: 2 }],

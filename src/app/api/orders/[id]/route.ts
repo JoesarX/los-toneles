@@ -5,7 +5,7 @@ import { resolveOrderLines } from "@/lib/order-lines";
 import { isOrderStatus, toOrderType } from "@/lib/orders";
 import { updateOrderSchema } from "@/lib/schemas/orders";
 import { validationResponse } from "@/lib/schemas/shared";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 const notFound = () =>

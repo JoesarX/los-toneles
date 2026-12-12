@@ -1,9 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ["@prisma/client"],
-  outputFileTracingIncludes: {
-    "/**/*": ["./node_modules/.prisma/client/**/*"],
-  },
+  // Prisma 7 client is Rust-free TS generated into src/generated —
+  // bundled by Next, no external-package/tracing workarounds needed.
   images: {
     // Product images are local (/products/*.webp); uploads go to Vercel Blob.
     remotePatterns: [

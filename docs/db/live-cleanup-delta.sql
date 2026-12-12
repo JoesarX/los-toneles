@@ -1,4 +1,4 @@
-﻿-- DropForeignKey
+-- DropForeignKey
 ALTER TABLE "CashOrder" DROP CONSTRAINT "CashOrder_sessionId_fkey";
 
 -- DropForeignKey

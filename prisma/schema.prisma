@@ -1,12 +1,14 @@
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  // Prisma 7 Rust-free client, generated into src (bundled by Next).
+  // Regenerated on install/build via the postinstall/build scripts.
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
+// Connection URLs live in prisma.config.ts (Prisma 7); the runtime client
+// connects through the pg driver adapter (see src/utils/connect.ts).
 datasource db {
-  provider  = "postgresql"
-  url       = env("POSTGRES_PRISMA_URL")
-  directUrl = env("POSTGRES_URL_NON_POOLING")
+  provider = "postgresql"
 }
 
 model Account {

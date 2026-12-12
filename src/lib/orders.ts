@@ -1,4 +1,4 @@
-import type { Orders } from "@prisma/client";
+import type { Orders } from "@/generated/prisma/client";
 import type { CartItemType, OrderType } from "@/types/types";
 
 export const ORDER_STATUSES = [

@@ -1,36 +1,38 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
 
-if (!process.env.POSTGRES_PRISMA_URL) {
-    const pooledUrl =
-        process.env.POSTGRES_URL ?? process.env.DATABASE_URL ?? null
+// Prisma 7: the client connects through a driver adapter (node-postgres).
+// Runtime uses the pooled URL; migrations use the direct URL configured
+// in prisma.config.ts.
+const connectionString =
+  process.env.POSTGRES_PRISMA_URL ??
+  process.env.POSTGRES_URL ??
+  process.env.DATABASE_URL;
 
-    if (pooledUrl) {
-        process.env.POSTGRES_PRISMA_URL = pooledUrl
-    }
-}
-
-if (!process.env.POSTGRES_URL_NON_POOLING) {
-    const directUrl =
-        process.env.POSTGRES_URL_NON_POOLING ??
-        process.env.POSTGRES_URL ??
-        process.env.DATABASE_URL ??
-        null
-
-    if (directUrl) {
-        process.env.POSTGRES_URL_NON_POOLING = directUrl
-    }
+if (!connectionString) {
+  // Do not throw at import time: unit tests import modules that transitively
+  // import this client without DB env. Queries will fail loudly per-request
+  // (generic 500s) until a real connection string is configured.
+  console.error(
+    "[prisma] Missing database connection string (POSTGRES_PRISMA_URL / POSTGRES_URL / DATABASE_URL); queries will fail."
+  );
 }
 
 const prismaClientSingleton = () => {
-    return new PrismaClient()
-}
+  const adapter = new PrismaPg({
+    connectionString:
+      connectionString ??
+      "postgresql://invalid:invalid@127.0.0.1:1/invalid",
+  });
+  return new PrismaClient({ adapter });
+};
 
-type PrismaClientSingleton = ReturnType<typeof prismaClientSingleton>
+type PrismaClientSingleton = ReturnType<typeof prismaClientSingleton>;
 
 const globalForPrisma = globalThis as unknown as {
-    prisma: PrismaClientSingleton | undefined
-}
+  prisma: PrismaClientSingleton | undefined;
+};
 
-export const prisma = globalForPrisma.prisma ?? prismaClientSingleton()
+export const prisma = globalForPrisma.prisma ?? prismaClientSingleton();
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

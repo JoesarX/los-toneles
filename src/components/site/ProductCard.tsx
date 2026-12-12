@@ -1,4 +1,4 @@
-import { getProductPriceLabel } from "@/lib/products";
+import { getProductPriceLabel } from "@/lib/product-price";
 import type { ProductType } from "@/types/types";
 import { ArrowUpRight, Star } from "lucide-react";
 import Image from "next/image";

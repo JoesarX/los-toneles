@@ -14,7 +14,7 @@ import {
 } from "@/lib/orders";
 import { createOrderSchema, listOrdersQuerySchema } from "@/lib/schemas/orders";
 import { validationResponse } from "@/lib/schemas/shared";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 // FETCH ORDERS

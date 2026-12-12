@@ -1,4 +1,4 @@
-import type { Product } from "@prisma/client";
+import type { Product } from "@/generated/prisma/client";
 import { formatMoney } from "@/lib/money";
 import { prisma } from "@/utils/connect";
 import type { ProductType } from "@/types/types";
@@ -92,13 +92,5 @@ export async function getProductForAdmin(
   return product ? toProduct(product) : null;
 }
 
-export function getProductPriceLabel(product: ProductType): string {
-  if (product.options && product.options.length > 0) {
-    const lowest = Math.min(
-      ...product.options.map((option) => option.additionalPrice)
-    );
-    return `Desde ${formatMoney(lowest)}`;
-  }
-
-  return formatMoney(product.price);
-}
+// getProductPriceLabel lives in @/lib/product-price (client-safe module);
+// ProductCard is a client component and must not import this server module.

@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import type { CashSession } from "@prisma/client";
+import type { CashSession } from "@/generated/prisma/client";
 import { cashSessionActionSchema } from "@/lib/schemas/admin";
 import { validationResponse } from "@/lib/schemas/shared";
 import { getAuthSession } from "@/utils/auth";

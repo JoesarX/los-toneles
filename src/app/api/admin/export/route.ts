@@ -3,7 +3,7 @@ import { validationResponse } from "@/lib/schemas/shared";
 import type { CartItemType } from "@/types/types";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 const dateTime = new Intl.DateTimeFormat("es-HN", {
