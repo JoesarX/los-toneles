@@ -339,7 +339,8 @@ const AdminRegisterPage = () => {
     0
   );
   const cashValue = (parseTenderInput(cashGiven) ?? 0) / 100;
-  const cashValid = cashGiven.trim() !== "" && cashValue >= total;
+  const cashValid =
+    parseTenderInput(cashGiven) !== null && cashValue >= total;
   const change = cashValid ? cashValue - total : 0;
 
   const addBill = (bill: number) => {

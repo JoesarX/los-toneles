@@ -167,6 +167,12 @@ export const useCartStore = create<CartType & ActionTypes>()(
       version: 1,
       migrate: (persistedState) =>
         migrateCartState(persistedState) as CartType & ActionTypes,
+      // Runs on EVERY rehydrate (migrate only fires on version mismatch):
+      // recompute totals and drop unusable lines even from a corrupt v1 blob.
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...migrateCartState(persistedState),
+      }),
     }
   )
 );

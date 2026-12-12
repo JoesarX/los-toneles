@@ -51,10 +51,29 @@ const grouped = new Intl.NumberFormat("es-HN", {
   maximumFractionDigits: 2,
 });
 
-/** Canonical display for a lempira amount. Invalid/NaN renders as L. 0.00. */
+const rawNumber = (value: unknown): number => {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") return Number(value.trim());
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "toNumber" in value &&
+    typeof (value as { toNumber: unknown }).toNumber === "function"
+  ) {
+    return (value as { toNumber: () => number }).toNumber();
+  }
+  return Number.NaN;
+};
+
+/**
+ * Canonical display for a lempira amount. Invalid/NaN renders as L. 0.00.
+ * Negative amounts (e.g. a cash-count shortage) keep their sign: -L. 50.00.
+ */
 export const formatMoney = (value: unknown): string => {
-  const cents = toCents(value) ?? 0;
-  return `L. ${grouped.format(cents / 100)}`;
+  const raw = rawNumber(value);
+  if (!Number.isFinite(raw)) return `L. ${grouped.format(0)}`;
+  const cents = toCents(Math.abs(raw)) ?? 0;
+  return `${raw < 0 ? "-" : ""}L. ${grouped.format(cents / 100)}`;
 };
 
 /** Canonical display for integer cents. */

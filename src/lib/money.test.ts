@@ -61,6 +61,12 @@ describe("fromCents / formatting", () => {
     expect(formatMoney("xyz")).toContain("0.00");
     expect(formatMoney(undefined)).toContain("0.00");
   });
+
+  it("preserves the sign of negative amounts (cash shortages)", () => {
+    expect(formatMoney(-50)).toBe("-L. 50.00");
+    expect(formatMoney(-0.01)).toBe("-L. 0.01");
+    expect(formatMoney(null)).toContain("0.00");
+  });
 });
 
 describe("parseTenderInput", () => {
