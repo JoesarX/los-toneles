@@ -22,6 +22,7 @@ export const GET = async (req: NextRequest) => {
   // Fail closed: without CRON_SECRET configured this route must not run.
   // (Vercel Cron invokes GET; the bearer check is the only auth available.)
   if (!secret) {
+    console.error("[cron] CRON_SECRET is not configured; refusing to run.");
     return NextResponse.json(
       { message: "Cron is not configured." },
       { status: 500 }

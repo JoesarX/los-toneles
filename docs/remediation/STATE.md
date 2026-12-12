@@ -5,9 +5,10 @@
 > "Done" means: committed + gates green + acceptance criteria verified + reviewer signed off.
 
 - **Branch:** `remediation` (cut from `Production` `802849f`; plan committed `0d7f313`).
-- **Current phase:** Phase 01 done — Phase 02 next.
-- **Last verified gates:** typecheck ✅ · lint ✅ (1 pre-existing warning) · build ✅ · `npm test` ✅ 5/5 (vitest 4, `vitest.config.mts`) — on `remediation` after Phase 01.
-- **Resume here:** Phase 02 step 0 (install zod, create `src/lib/schemas/`).
+- **Current phase:** Phase 02 done — Phase 03 next.
+- **Last verified gates:** typecheck ✅ · lint ✅ clean · build ✅ · `npm test` ✅ 17/17 — after Phase 02. Live spot-check: cron wrong/absent bearer → `401`, `/api/health` minimal payload ✅.
+- **Resume here:** Phase 03 step 1 (`src/lib/money.ts`).
+- **Preview deploy verification limit:** Vercel CLI token in this shell is invalid and `gh` is absent — preview builds triggered by pushing `remediation` cannot be polled from here; verify in the Vercel dashboard. Code gates above are the local evidence.
 - **Deploy:** pushing `remediation` triggers a Vercel **Preview** deployment (dev version). Production (`Production` branch) is untouched until Phase 10/user gate. **Note:** preview shares the configured database env — never run migrations/`db push` against `.env` DB; Phase 05 uses `prisma migrate diff` SQL generation only. No Docker on this machine → no local shadow PG.
 
 ## Phase tracker
@@ -15,7 +16,7 @@
 | Phase | File | Status | Commits | Reviewer sign-off |
 |---|---|---|---|---|
 | 01 Safety net (CI, tests harness, `.env.example`, reviewer agent) | `phases/01-safety-net.md` | ☑ done | `0d7f313` (plan), Phase 01 commit | self-reviewed by orchestrator (reviewer agent defined; first live use Phase 02) |
-| 02 Auth & input hardening (C1 cron, C4 comments, C5 products, +health/CSV/upload/cash-race) | `phases/02-auth-and-input-hardening.md` | ☐ not started | — | — |
+| 02 Auth & input hardening (C1 cron, C4 comments, C5 products, +health/CSV/upload/cash-race) | `phases/02-auth-and-input-hardening.md` | ☑ done | `607bc5a`, `738236c` (+cron log fix) | ✅ SIGN-OFF (explore reviewer; Lows: strict-reject vs "ignored" wording, malformed-JSON→500, close-race pre-existing, PNG sig prefix-only — all non-blocking) |
 | 03 Money: server-side recompute (C2) | `phases/03-money-server-recompute.md` | ☐ not started | — | — |
 | 04 Cart & client money (H1, H2 client) | `phases/04-cart-and-money-client.md` | ☐ not started | — | — |
 | 05 DB baseline migration (C3) | `phases/05-db-baseline-migration.md` | ☐ not started | — | — |
@@ -38,6 +39,18 @@ Status values: ☐ not started · ◐ in progress · ☐→☑ done (`☑`) · �
 | 2026-12-12 | next-auth v5 / Prisma major upgrades in scope? | **No** — separate optional spike after Phase 08 | ✅ **User approved useful majors** (2026-12-12). Evidence-scoped in Phase 08b: Next 16.4.6→16.5.1 (minor — you *are* on current Next major), Prisma 5.2→7.10.1, `@vercel/blob` already latest (2.9.0), **next-auth v5 deferred — only `5.0.0-beta.32` exists; installed 4.24.15 is latest stable** |
 
 ## Session notes (≤1 paragraph each; newest first)
+
+### 2026-12-12 — Phase 02 done (executed)
+Zod direct dep (4.6.7) + `src/lib/schemas/` (comments/products/admin/shared+tests).
+Cron fail-closed + timing-safe compare (⚠ user must set `CRON_SECRET` in Vercel env —
+route returns 500 until then, by design). Comments: session-derived userEmail, strict
+schema, GET scoped to own rows. Products: invisible → 404 for non-admins, strict
+create/update schemas (price 0 allowed), P2025 → 404. Cash-session: Zod union +
+advisory-lock transaction for open. Health minimized; CSV formula escaping; upload
+magic-byte sniffing; feedback client no longer sends userEmail. Pushed to `remediation`
+(preview deploy server-side; CLI token invalid locally so poll via dashboard).
+**Outstanding user action:** set `CRON_SECRET` in Vercel (Production + Preview env).
+
 
 ### 2026-12-12 — decision #3 locked: Zod everywhere
 User chose Zod for all endpoints, existing routes retrofitted (not just new validation
