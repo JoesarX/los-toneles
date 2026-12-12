@@ -5,11 +5,8 @@ const nextConfig = {
     "/**/*": ["./node_modules/.prisma/client/**/*"],
   },
   images: {
+    // Product images are local (/products/*.webp); uploads go to Vercel Blob.
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",

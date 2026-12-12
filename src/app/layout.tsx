@@ -5,14 +5,10 @@ import PwaRegister from "@/components/PwaRegister";
 import QueryProvider from "@/components/QueryProvider";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import "@fortawesome/fontawesome-svg-core/styles.css";
-import { config } from "@fortawesome/fontawesome-svg-core";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import "./toast.css";
-
-config.autoAddCss = false;
 
 const manrope = Manrope({
   subsets: ["latin"],
