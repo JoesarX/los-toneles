@@ -48,3 +48,20 @@ user works against the local dev server. Never print secrets or session values.
 
 Environment prerequisite: **Node 22.x locally** (Prisma 7 requires ≥20.19;
 `engines` declares 22.x). Verify with `node --version` before running gates.
+
+## Anti-hang rules (hard rules, added 2026-12-12)
+
+OpenCode on this PC repeatedly hung on foreground commands whose child processes held the pipe open. These rules prevent that:
+
+- **Never run servers, streaming, interactive, or watch commands in the foreground**: `next dev` / `npm run dev`, `vercel logs`, `vercel login`, `openclaw gateway run`, `ollama serve` / `ollama run`, `tail -f`, any `--watch` mode, REPLs, or anything that waits for input.
+- **Start daemons detached**: `Start-Process -WindowStyle Hidden` with stdout/stderr redirected to log files (`-RedirectStandardOutput` / `-RedirectStandardError`). Verify in a separate short call; read logs with `Get-Content -Tail`.
+- **No `Start-Sleep` polling loops**: do a single check, report the result, and re-check next turn. If a sleep is unavoidable, cap total sleep at 60 seconds.
+- **Never pipe native executables to `Select-Object`** (PowerShell 5.1 pipe-EOF hang): redirect output to a file, then `Get-Content -Tail` the file.
+- **Every bash call gets an explicit timeout of 120 seconds or less**, unless it is known-long (builds/installs) â€” and state why if longer.
+- **Non-interactive always**: `--yes` / `-y` flags, `CI=true` where relevant, no prompts.
+- **Never start OpenClaw / `start-assistant.ps1`** unless Josue explicitly asks in that conversation.
+- **Prefer a fresh session per task**; compact proactively instead of marathon contexts.
+
+
+## Agent map
+Read `docs/agent/MAP.md` first. Do not rediscover the tree. Update it when structure/routes/commands/deploy flow change. No Superpowers/heavy skill workflows unless Josue explicitly asks.
