@@ -106,7 +106,7 @@ const AdminCommentsPage = () => {
   return (
     <div>
       <div>
-        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
+        <p className="inline-flex items-center gap-2 text-xs font-semibold text-terracotta-deep">
           <span className="h-px w-8 bg-terracotta/60" />
           Opiniones
         </p>
@@ -134,7 +134,7 @@ const AdminCommentsPage = () => {
             key={stat.label}
             className="rounded-2xl border border-sand bg-white/70 p-4"
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
+            <p className="text-[10px] font-semibold text-espresso/65">
               {stat.label}
             </p>
             <p className="mt-1 font-display text-2xl font-semibold text-tonel">
@@ -180,11 +180,11 @@ const AdminCommentsPage = () => {
           </p>
         </div>
       ) : isLoading ? (
-        <div className="mt-6 flex items-center justify-center rounded-3xl border border-sand bg-white/50 py-12 text-tonel">
+        <div className="mt-6 flex items-center justify-center rounded-2xl border border-sand bg-white/50 py-12 text-tonel">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-sand-deep bg-white/40 px-6 py-12 text-center">
+        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-sand-deep bg-white/40 px-6 py-12 text-center">
           <MessageSquare className="h-8 w-8 text-espresso/25" />
           <p className="mt-3 font-display text-2xl font-semibold text-tonel">
             Sin comentarios
@@ -199,7 +199,7 @@ const AdminCommentsPage = () => {
             {currentComments.map((comment) => (
               <article
                 key={comment.id}
-                className="rounded-3xl border border-sand bg-white/80 p-5 shadow-sm"
+                className="rounded-2xl border border-sand bg-white/80 p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -210,7 +210,7 @@ const AdminCommentsPage = () => {
                       {comment.userEmail} · {formatDate(comment.createdAt)}
                     </p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tonel text-xs font-bold text-cream">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tonel text-xs font-semibold text-cream">
                     {comment.userEmail.charAt(0).toUpperCase()}
                   </div>
                 </div>
@@ -221,13 +221,13 @@ const AdminCommentsPage = () => {
 
                 <div className="mt-4 flex flex-wrap gap-4 border-t border-sand/80 pt-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
+                    <p className="text-[10px] font-semibold text-espresso/65">
                       Web
                     </p>
                     <Stars value={comment.ratingWeb} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-espresso/65">
+                    <p className="text-[10px] font-semibold text-espresso/65">
                       Comida
                     </p>
                     <Stars value={comment.ratingFood} />
@@ -243,7 +243,7 @@ const AdminCommentsPage = () => {
                 type="button"
                 onClick={() => setPage(Math.max(1, safePage - 1))}
                 disabled={safePage === 1}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition-colors hover:bg-sand disabled:opacity-40"
                 aria-label="Página anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -255,7 +255,7 @@ const AdminCommentsPage = () => {
                     key={pageNumber}
                     type="button"
                     onClick={() => setPage(pageNumber)}
-                    className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold transition ${
+                    className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-semibold transition-colors ${
                       pageNumber === safePage
                         ? "bg-tonel text-cream"
                         : "border border-sand bg-white/70 text-tonel hover:bg-sand"
@@ -269,7 +269,7 @@ const AdminCommentsPage = () => {
                 type="button"
                 onClick={() => setPage(Math.min(totalPages, safePage + 1))}
                 disabled={safePage === totalPages}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition-colors hover:bg-sand disabled:opacity-40"
                 aria-label="Página siguiente"
               >
                 <ChevronRight className="h-4 w-4" />

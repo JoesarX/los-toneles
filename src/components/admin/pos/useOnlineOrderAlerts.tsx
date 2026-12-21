@@ -54,7 +54,7 @@ const IncomingOrderToast = ({ order }: { order: OrderType }) => {
       </p>
       <Link
         href="/admin/orders"
-        className="mt-2 inline-flex items-center gap-1 rounded-full bg-tonel px-3 py-1.5 text-[11px] font-bold text-cream transition hover:bg-tonel-deep"
+        className="mt-2 inline-flex min-h-10 items-center gap-1 rounded-lg bg-tonel px-3 py-1.5 text-[11px] font-semibold text-cream transition-colors hover:bg-tonel-deep"
       >
         Ver en órdenes
         <ArrowUpRight className="h-3 w-3" />

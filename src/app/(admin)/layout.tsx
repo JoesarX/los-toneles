@@ -21,7 +21,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-sand/40">
+    <div className="min-h-screen bg-sand/40 [font-variant-numeric:tabular-nums]">
       <div className="sticky top-0 z-40">
         <AdminNavBar />
       </div>
