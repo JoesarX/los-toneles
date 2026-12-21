@@ -113,7 +113,7 @@ const AdminProductsPage = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold text-terracotta-deep">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
             <span className="h-px w-8 bg-terracotta/60" />
             Catálogo
           </p>
@@ -126,7 +126,7 @@ const AdminProductsPage = () => {
         </div>
         <Link
           href="/admin/products/add-product"
-          className="inline-flex w-fit items-center gap-2 rounded-lg bg-terracotta-deep px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-terracotta-deep"
+          className="inline-flex w-fit items-center gap-2 rounded-full bg-terracotta-deep px-5 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep"
         >
           <Plus className="h-4 w-4" />
           Nuevo producto
@@ -144,7 +144,7 @@ const AdminProductsPage = () => {
             key={stat.label}
             className="rounded-2xl border border-sand bg-white/70 p-4"
           >
-            <p className="text-[10px] font-semibold text-espresso/65">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
             </p>
             <p className="mt-1 font-display text-2xl font-semibold text-tonel">
@@ -161,7 +161,7 @@ const AdminProductsPage = () => {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar producto"
+            placeholder="Buscar producto..."
             className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
           />
         </div>
@@ -171,7 +171,7 @@ const AdminProductsPage = () => {
               key={item}
               type="button"
               onClick={() => setCategory(item)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
                 category === item
                   ? "bg-tonel text-cream"
                   : "border border-tonel/15 bg-white/70 text-tonel hover:bg-sand"
@@ -194,12 +194,12 @@ const AdminProductsPage = () => {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-80 animate-pulse rounded-2xl border border-sand bg-white/50"
+              className="h-80 animate-pulse rounded-3xl border border-sand bg-white/50"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-sand-deep bg-white/40 px-6 py-12 text-center">
+        <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-sand-deep bg-white/40 px-6 py-12 text-center">
           <UtensilsCrossed className="h-8 w-8 text-espresso/25" />
           <p className="mt-3 font-display text-2xl font-semibold text-tonel">
             Sin productos
@@ -221,9 +221,9 @@ const AdminProductsPage = () => {
             return (
               <article
                 key={product.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-sand bg-white/80 shadow-sm"
+                className="flex flex-col overflow-hidden rounded-3xl border border-sand bg-white/80 shadow-sm"
               >
-                <div className="relative aspect-[4/3] bg-sand/40">
+                <div className="relative aspect-[4/3] bg-gradient-to-br from-sand/60 to-cream">
                   {product.img ? (
                     <Image
                       src={product.img}
@@ -239,19 +239,19 @@ const AdminProductsPage = () => {
                   )}
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                     {product.isFeatured && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-cream/90 px-2 py-1 text-[10px] font-semibold text-tonel">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-cream/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-tonel backdrop-blur">
                         <Star className="h-3 w-3 fill-amber text-amber" />
                         Destacado
                       </span>
                     )}
                     {!product.isVisible && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-espresso/80 px-2 py-1 text-[10px] font-semibold text-cream">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-espresso/80 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-cream backdrop-blur">
                         <EyeOff className="h-3 w-3" />
                         Oculto
                       </span>
                     )}
                     {product.isSoldOut && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-terracotta/90 px-2 py-1 text-[10px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-terracotta/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur">
                         <PackageX className="h-3 w-3" />
                         Agotado
                       </span>
@@ -265,7 +265,7 @@ const AdminProductsPage = () => {
                       <h2 className="truncate font-display text-xl font-semibold text-tonel">
                         {product.title}
                       </h2>
-                      <p className="mt-0.5 text-[11px] font-semibold text-espresso/65">
+                      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-espresso/65">
                         {product.catSlug}
                         {product.options && product.options.length > 0
                           ? ` · ${product.options.length} opciones`
@@ -279,7 +279,7 @@ const AdminProductsPage = () => {
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-espresso/65">
                     {product.desc}
                   </p>
-                  <p className="mt-3 text-sm font-semibold text-terracotta-deep">
+                  <p className="mt-3 text-sm font-bold text-terracotta-deep">
                     {priceLabel(product)}
                   </p>
 
@@ -293,7 +293,7 @@ const AdminProductsPage = () => {
                         })
                       }
                       disabled={updating}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-tonel/15 text-tonel transition-colors hover:bg-sand disabled:opacity-50"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-tonel/15 text-tonel transition hover:bg-sand disabled:opacity-50"
                       title={
                         product.isVisible ? "Ocultar producto" : "Mostrar producto"
                       }
@@ -313,7 +313,7 @@ const AdminProductsPage = () => {
                         })
                       }
                       disabled={updating}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors disabled:opacity-50 ${
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
                         product.isFeatured
                           ? "border-amber/40 bg-amber/15 text-terracotta-deep"
                           : "border-tonel/15 text-tonel hover:bg-sand"
@@ -348,7 +348,7 @@ const AdminProductsPage = () => {
                         });
                       }}
                       disabled={updating}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors disabled:opacity-50 ${
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
                         product.isSoldOut
                           ? "border-terracotta/30 bg-terracotta/10 text-terracotta-deep"
                           : "border-tonel/15 text-tonel hover:bg-sand"
@@ -364,7 +364,7 @@ const AdminProductsPage = () => {
 
                     <Link
                       href={`/admin/products/edit-product/${product.id}`}
-                      className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl bg-tonel text-cream transition-colors hover:bg-tonel-deep"
+                      className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl bg-tonel text-cream transition hover:bg-tonel-deep"
                       title="Editar producto"
                     >
                       <Pencil className="h-4 w-4" />
@@ -381,7 +381,7 @@ const AdminProductsPage = () => {
                         }
                       }}
                       disabled={deleting}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition-colors hover:bg-terracotta/10 disabled:opacity-50"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
                       title="Eliminar producto"
                     >
                       {deleting ? (

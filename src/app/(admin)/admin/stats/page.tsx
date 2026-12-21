@@ -90,7 +90,7 @@ const ChangeBadge = ({ value }: { value: number | null }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+      className={`inline-flex items-center gap-1 text-[10px] font-bold ${
         positive ? "text-olive" : "text-terracotta-deep"
       }`}
     >
@@ -116,9 +116,9 @@ const StatCard = ({
   tone?: keyof typeof toneClasses;
   change?: number | null;
 }) => (
-  <div className="rounded-2xl border border-sand bg-white/75 p-4 shadow-sm sm:p-5">
+  <div className="rounded-3xl border border-sand bg-white/75 p-4 shadow-sm sm:p-5">
     <div className="flex items-start justify-between gap-3">
-      <p className="text-[10px] font-semibold text-espresso/65">
+      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
         {label}
       </p>
       <span
@@ -149,7 +149,7 @@ const SectionCard = ({
   className?: string;
 }) => (
   <section
-    className={`min-w-0 rounded-2xl border border-sand bg-white/75 p-4 shadow-sm sm:p-5 ${className}`}
+    className={`min-w-0 rounded-3xl border border-sand bg-white/75 p-4 shadow-sm sm:p-5 ${className}`}
   >
     <div>
       <h2 className="font-display text-xl font-semibold text-tonel">{title}</h2>
@@ -181,7 +181,7 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
         <p className="text-[11px] font-semibold text-espresso/65">
           Ingresos por periodo
         </p>
-        <p className="shrink-0 text-right text-[11px] font-semibold text-tonel">
+        <p className="shrink-0 text-right text-[11px] font-bold text-tonel">
           {formatMoney(data.summary.revenue)}
         </p>
       </div>
@@ -203,9 +203,9 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
               >
                 <div className="flex h-44 w-full items-end justify-center">
                   <div
-                    className={`w-full max-w-9 rounded-t-lg transition-opacity duration-150 hover:opacity-80 ${
+                    className={`w-full max-w-9 rounded-t-lg transition hover:opacity-80 ${
                       point.revenue > 0
-                        ? "bg-terracotta"
+                        ? "bg-gradient-to-t from-terracotta to-amber"
                         : "bg-sand-deep/60"
                     }`}
                     style={{ height: `${height}%` }}
@@ -252,7 +252,7 @@ const BreakdownList = ({
             <span className="font-semibold text-espresso/70">
               {item.label}
             </span>
-            <span className="font-semibold text-tonel">
+            <span className="font-bold text-tonel">
               {metric === "revenue"
                 ? formatMoney(item.revenue)
                 : formatNumber(item.orders)}
@@ -260,7 +260,7 @@ const BreakdownList = ({
           </div>
           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/80">
             <div
-              className="h-full rounded-full bg-terracotta"
+              className="h-full rounded-full bg-terracotta/70"
               style={{
                 width: `${Math.max((item[metric] / max) * 100, 2)}%`,
               }}
@@ -392,7 +392,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
               <div className="rounded-2xl bg-tonel/5 p-4">
                 <div className="flex items-center gap-2 text-tonel">
                   <Globe className="h-4 w-4" />
-                  <span className="text-[10px] font-semibold">
+                  <span className="text-[10px] font-bold uppercase tracking-wide">
                     En línea
                   </span>
                 </div>
@@ -403,7 +403,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
               <div className="rounded-2xl bg-terracotta/5 p-4">
                 <div className="flex items-center gap-2 text-terracotta-deep">
                   <Store className="h-4 w-4" />
-                  <span className="text-[10px] font-semibold">
+                  <span className="text-[10px] font-bold uppercase tracking-wide">
                     Caja
                   </span>
                 </div>
@@ -413,7 +413,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
               </div>
             </div>
             <div>
-              <p className="text-xs font-semibold text-tonel">
+              <p className="text-xs font-bold text-tonel">
                 Órdenes por origen
               </p>
               <div className="mt-3">
@@ -461,15 +461,15 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                 return (
                   <div key={product.id}>
                     <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-tonel/5 text-[11px] font-semibold text-tonel">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-tonel/5 text-[11px] font-bold text-tonel">
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-3">
-                          <p className="truncate text-xs font-semibold text-tonel">
+                          <p className="truncate text-xs font-bold text-tonel">
                             {product.title}
                           </p>
-                          <p className="shrink-0 text-xs font-semibold text-terracotta-deep">
+                          <p className="shrink-0 text-xs font-bold text-terracotta-deep">
                             {formatMoney(product.revenue)}
                           </p>
                         </div>
@@ -481,7 +481,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                         </div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/80">
                           <div
-                            className="h-full rounded-full bg-terracotta"
+                            className="h-full rounded-full bg-gradient-to-r from-terracotta to-amber"
                             style={{
                               width: `${Math.max(
                                 (product.revenue / maxProductRevenue) * 100,
@@ -512,11 +512,11 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                   key={customer.key}
                   className="flex items-center gap-3 rounded-2xl border border-sand/70 bg-cream/50 px-3 py-2.5"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tonel/5 text-[11px] font-semibold text-tonel">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tonel/5 text-[11px] font-bold text-tonel">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-tonel">
+                    <p className="truncate text-xs font-bold text-tonel">
                       {customer.name}
                     </p>
                     <p className="truncate text-[10px] text-espresso/65">
@@ -524,7 +524,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                       {formatNumber(customer.orders)} órdenes
                     </p>
                   </div>
-                  <p className="shrink-0 text-xs font-semibold text-terracotta-deep">
+                  <p className="shrink-0 text-xs font-bold text-terracotta-deep">
                     {formatMoney(customer.revenue)}
                   </p>
                 </div>
@@ -557,7 +557,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                   hour.orders
                 } órdenes · ${formatMoney(hour.revenue)}`}
               >
-                <p className="text-[9px] font-semibold">
+                <p className="text-[9px] font-bold">
                   {String(hour.hour).padStart(2, "0")}
                 </p>
                 <p className="text-[10px] font-semibold">{hour.orders}</p>
@@ -577,7 +577,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
               <thead>
-                <tr className="border-b border-sand text-[10px] font-semibold text-espresso/65">
+                <tr className="border-b border-sand text-[10px] font-bold uppercase tracking-wide text-espresso/65">
                   <th className="pb-2 pr-3">Orden</th>
                   <th className="pb-2 pr-3">Cliente</th>
                   <th className="pb-2 pr-3">Origen</th>
@@ -609,7 +609,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                       </td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
                             statusClasses[order.status] ??
                             "bg-espresso/5 text-espresso/65"
                           }`}
@@ -617,7 +617,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
                           {meta?.label ?? order.status}
                         </span>
                       </td>
-                      <td className="py-2.5 text-right font-semibold text-tonel">
+                      <td className="py-2.5 text-right font-bold text-tonel">
                         {formatMoney(order.price)}
                       </td>
                     </tr>
@@ -686,7 +686,7 @@ const AdminStatsPage = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold text-terracotta-deep">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-terracotta-deep">
             <span className="h-px w-8 bg-terracotta/60" />
             Panel de control
           </p>
@@ -702,13 +702,13 @@ const AdminStatsPage = () => {
           {exportHref ? (
             <a
               href={exportHref}
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-tonel/15 bg-white/70 px-4 py-2.5 text-xs font-semibold text-tonel transition-colors hover:bg-sand"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-tonel/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-tonel transition hover:bg-sand"
             >
               <Download className="h-3.5 w-3.5" />
               Exportar CSV
             </a>
           ) : (
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-tonel/10 bg-white/40 px-4 py-2.5 text-xs font-semibold text-tonel/35">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-tonel/10 bg-white/40 px-4 py-2.5 text-xs font-bold text-tonel/35">
               <Download className="h-3.5 w-3.5" />
               Exportar CSV
             </span>
@@ -716,7 +716,7 @@ const AdminStatsPage = () => {
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex w-fit items-center gap-2 rounded-lg border border-tonel/15 bg-white/70 px-4 py-2.5 text-xs font-semibold text-tonel transition-colors hover:bg-sand"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-tonel/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-tonel transition hover:bg-sand"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`}
@@ -726,14 +726,14 @@ const AdminStatsPage = () => {
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-sand bg-white/75 p-3 shadow-sm">
+      <div className="mt-6 rounded-3xl border border-sand bg-white/75 p-3 shadow-sm">
         <div className="flex flex-wrap gap-1.5">
           {rangeOptions.map((option) => (
             <button
               key={option.key}
               type="button"
               onClick={() => setRange(option.key)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
                 range === option.key
                   ? "bg-tonel text-cream"
                   : "text-tonel/65 hover:bg-sand"
@@ -746,7 +746,7 @@ const AdminStatsPage = () => {
 
         {range === "custom" && (
           <div className="mt-3 flex flex-col gap-2 border-t border-sand pt-3 sm:flex-row sm:items-end">
-            <label className="flex flex-col gap-1 text-[10px] font-semibold text-espresso/65">
+            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/65">
               Desde
               <input
                 type="date"
@@ -756,7 +756,7 @@ const AdminStatsPage = () => {
                 className="rounded-xl border border-sand bg-cream/60 px-3 py-2 text-xs font-semibold text-tonel outline-none focus:border-terracotta"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[10px] font-semibold text-espresso/65">
+            <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-espresso/65">
               Hasta
               <input
                 type="date"
@@ -793,7 +793,7 @@ const AdminStatsPage = () => {
 
       <div className="mt-6">
         {isError ? (
-          <div className="rounded-2xl border border-terracotta/20 bg-terracotta/5 px-6 py-12 text-center">
+          <div className="rounded-3xl border border-terracotta/20 bg-terracotta/5 px-6 py-12 text-center">
             <BarChart3 className="mx-auto h-8 w-8 text-terracotta/40" />
             <p className="mt-3 font-display text-2xl font-semibold text-terracotta-deep">
               No pudimos cargar las estadísticas
@@ -801,7 +801,7 @@ const AdminStatsPage = () => {
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 rounded-lg bg-tonel px-5 py-2.5 text-sm font-semibold text-cream"
+              className="mt-4 rounded-full bg-tonel px-5 py-2.5 text-sm font-bold text-cream"
             >
               Reintentar
             </button>
@@ -811,7 +811,7 @@ const AdminStatsPage = () => {
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="h-32 animate-pulse rounded-2xl border border-sand bg-white/50"
+                className="h-32 animate-pulse rounded-3xl border border-sand bg-white/50"
               />
             ))}
             <div className="col-span-full flex items-center justify-center gap-2 py-8 text-xs font-semibold text-espresso/65">

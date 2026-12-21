@@ -73,7 +73,7 @@ export const CatalogPanel = ({
           type="search"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Buscar producto"
+          placeholder="Buscar producto..."
           autoFocus
           className="w-full bg-transparent text-sm text-espresso outline-none placeholder:text-espresso/65"
         />
@@ -86,7 +86,7 @@ export const CatalogPanel = ({
               key={category}
               type="button"
               onClick={() => onCategoryChange(category)}
-              className={`inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 py-2 text-[11px] font-semibold transition-colors ${
+              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                 activeCategory === category
                   ? "bg-tonel text-cream"
                   : "border border-tonel/15 bg-white text-tonel hover:bg-sand"
@@ -107,7 +107,7 @@ export const CatalogPanel = ({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-tonel px-4 py-2 text-xs font-semibold text-cream"
+              className="mt-3 rounded-full bg-tonel px-4 py-2 text-xs font-bold text-cream"
             >
               Reintentar
             </button>
@@ -133,16 +133,16 @@ export const CatalogPanel = ({
                 type="button"
                 onClick={() => onAddProduct(product)}
                 disabled={product.isSoldOut}
-                className="group flex min-w-0 flex-col gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition-colors hover:border-terracotta/40 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-sand sm:flex-row sm:items-center"
+                className="group flex min-w-0 flex-col gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition hover:border-terracotta/40 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-sand disabled:hover:shadow-none sm:flex-row sm:items-center"
               >
-                <div className="relative h-20 w-full shrink-0 overflow-hidden rounded-lg bg-sand/40 sm:h-14 sm:w-14">
+                <div className="relative h-20 w-full shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-sand/60 to-cream sm:h-14 sm:w-14">
                   {product.img ? (
                     <Image
                       src={product.img}
                       alt={product.title}
                       fill
                       sizes="(max-width: 639px) 160px, 56px"
-                      className="object-contain p-1.5"
+                      className="object-contain p-1.5 transition group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[9px] font-semibold text-espresso/65">
@@ -151,19 +151,19 @@ export const CatalogPanel = ({
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <p className="line-clamp-2 text-xs font-semibold leading-tight text-tonel sm:text-[11px]">
+                  <p className="line-clamp-2 text-xs font-bold leading-tight text-tonel sm:text-[11px]">
                     {product.title}
                   </p>
                   <div className="mt-1 flex items-center justify-between gap-1">
-                    <p className="whitespace-nowrap text-sm font-semibold text-terracotta-deep sm:text-xs">
+                    <p className="whitespace-nowrap text-sm font-bold text-terracotta-deep sm:text-xs">
                       {formatMoney(getProductUnitPrice(product))}
                     </p>
                     {product.isSoldOut ? (
-                      <span className="shrink-0 rounded-full bg-terracotta/10 px-1.5 py-0.5 text-[8px] font-semibold text-terracotta-deep">
+                      <span className="shrink-0 rounded-full bg-terracotta/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-terracotta-deep">
                         Agotado
                       </span>
                     ) : product.options && product.options.length > 0 ? (
-                      <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-semibold text-espresso/65">
+                      <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-espresso/65">
                         Opc.
                       </span>
                     ) : (

@@ -39,16 +39,16 @@ export const OrderHistoryModal = ({
   useModalA11y(onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-3 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-3 backdrop-blur-sm sm:items-center">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-history-title"
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-2xl border border-sand bg-cream p-4 shadow-soft sm:p-5"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-3xl border border-sand bg-cream p-4 shadow-lift sm:p-5"
       >
         <div className="flex shrink-0 items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-2 text-[10px] font-semibold text-terracotta-deep">
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-deep">
               <History className="h-3.5 w-3.5" />
               Ventas recientes
             </p>
@@ -62,7 +62,7 @@ export const OrderHistoryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-espresso/65 transition-colors hover:bg-sand hover:text-tonel"
+            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar historial"
           >
             <X className="h-4 w-4" />
@@ -99,7 +99,7 @@ export const OrderHistoryModal = ({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-tonel">
+                      <p className="text-xs font-bold text-tonel">
                         #{orderRef(order.id)} ·{" "}
                         {order.customerName || "Cliente en local"}
                       </p>
@@ -109,7 +109,7 @@ export const OrderHistoryModal = ({
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
                         isCancelled
                           ? "bg-terracotta/10 text-terracotta-deep"
                           : isPaid
@@ -144,7 +144,7 @@ export const OrderHistoryModal = ({
                         <button
                           type="button"
                           onClick={() => onEdit(order)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-tonel transition-colors hover:bg-sand"
+                          className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand"
                         >
                           <Pencil className="h-3 w-3" />
                           Editar
@@ -153,7 +153,7 @@ export const OrderHistoryModal = ({
                           type="button"
                           onClick={() => onCancel(order)}
                           disabled={pending}
-                          className="inline-flex items-center gap-1 rounded-lg border border-terracotta/20 px-2.5 py-1.5 text-[10px] font-semibold text-terracotta-deep transition-colors hover:bg-terracotta/10 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-terracotta/20 px-2.5 py-1.5 text-[10px] font-bold text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
                         >
                           {pending ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -169,7 +169,7 @@ export const OrderHistoryModal = ({
                         type="button"
                         onClick={() => onReactivate(order)}
                         disabled={pending}
-                        className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-tonel transition-colors hover:bg-sand disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand disabled:opacity-50"
                       >
                         {pending ? (
                           <Loader2 className="h-3 w-3 animate-spin" />

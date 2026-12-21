@@ -10,6 +10,7 @@ import {
   HeartHandshake,
   MapPin,
   ShoppingBag,
+  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
@@ -37,12 +38,12 @@ const steps = [
 
 const FeaturedSkeleton = () => (
   <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-    <div className="h-8 w-56 animate-pulse rounded-lg bg-sand" />
+    <div className="h-8 w-56 animate-pulse rounded-full bg-sand" />
     <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }).map((_, index) => (
         <div
           key={index}
-          className="h-96 animate-pulse rounded-2xl border border-sand bg-white/50"
+          className="h-96 animate-pulse rounded-[2rem] border border-sand bg-white/50"
         />
       ))}
     </div>
@@ -61,7 +62,7 @@ const HomePage = () => {
       <section className="bg-sand/40 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-terracotta-deep">
+            <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-terracotta">
               <span className="h-px w-10 bg-terracotta/60" />
               Nuestra carta
             </p>
@@ -85,21 +86,22 @@ const HomePage = () => {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-sand bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-sand bg-sand shadow-soft sm:aspect-[5/4] lg:aspect-[4/5]">
               <div className="absolute inset-0 bg-[url('/contactanosLosToneles.jpg')] bg-cover bg-center" />
+              <div className="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent" />
             </div>
-            <div className="absolute -bottom-6 left-6 rounded-xl border border-sand bg-cream px-6 py-4 shadow-soft sm:left-10">
-              <p className="font-display text-4xl font-semibold tabular-nums text-tonel">
+            <div className="absolute -bottom-6 left-6 rounded-3xl border border-sand bg-cream px-6 py-4 shadow-lift sm:left-10">
+              <p className="font-display text-4xl font-semibold text-tonel">
                 50+
               </p>
-              <p className="text-xs font-semibold tracking-wide text-espresso/70">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-espresso/50">
                 Años de historia
               </p>
             </div>
           </div>
 
           <div>
-            <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-terracotta-deep">
+            <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-terracotta">
               <span className="h-px w-10 bg-terracotta/60" />
               Nuestra historia
             </p>
@@ -123,10 +125,10 @@ const HomePage = () => {
                   key={stat.label}
                   className="rounded-2xl border border-sand bg-white/60 px-4 py-4"
                 >
-                  <p className="font-display text-3xl font-semibold tabular-nums text-tonel">
+                  <p className="font-display text-3xl font-semibold text-tonel">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-xs font-semibold tracking-wide text-espresso/70">
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-espresso/50">
                     {stat.label}
                   </p>
                 </div>
@@ -135,7 +137,7 @@ const HomePage = () => {
 
             <Link
               href="/contact-us"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-tonel px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-tonel-deep"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-tonel px-6 py-3 text-sm font-bold text-cream shadow-soft transition hover:bg-tonel-deep"
             >
               Visítanos
               <ArrowUpRight className="h-4 w-4" />
@@ -148,7 +150,7 @@ const HomePage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-amber">
+              <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-amber">
                 <span className="h-px w-10 bg-amber/60" />
                 Cómo pedir
               </p>
@@ -161,23 +163,24 @@ const HomePage = () => {
                 disfruta de tu platillo favorito.
               </p>
             </div>
-            <p className="w-fit rounded-lg border border-cream/20 px-4 py-2 text-sm font-medium text-cream/80">
+            <div className="flex items-center gap-2 rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/75">
+              <Sparkles className="h-4 w-4 text-amber" />
               Pedidos en línea muy pronto
-            </p>
+            </div>
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {steps.map((step, index) => (
               <div
                 key={step.title}
-                className="rounded-2xl border border-cream/15 bg-cream/5 p-6"
+                className="rounded-[2rem] border border-cream/10 bg-cream/5 p-6 backdrop-blur-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber text-espresso">
-                    <step.icon className="h-5 w-5" />
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber text-espresso">
+                    <step.icon className="h-6 w-6" />
                   </span>
-                  <span className="font-display text-4xl font-semibold tabular-nums text-cream/30">
-                    {index + 1}
+                  <span className="font-display text-4xl font-semibold text-cream/15">
+                    0{index + 1}
                   </span>
                 </div>
                 <h3 className="mt-5 font-display text-2xl font-semibold">
@@ -194,10 +197,10 @@ const HomePage = () => {
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-sand bg-white/60 p-6 md:col-span-2">
+          <div className="rounded-[2rem] border border-sand bg-white/60 p-6 md:col-span-2">
             <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-terracotta/10 text-terracotta-deep">
-                <HeartHandshake className="h-5 w-5" />
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta">
+                <HeartHandshake className="h-6 w-6" />
               </span>
               <div>
                 <p className="font-display text-2xl font-semibold text-tonel">
@@ -211,8 +214,8 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-amber p-6 text-espresso">
-            <Clock className="h-5 w-5" />
+          <div className="rounded-[2rem] bg-amber p-6 text-espresso">
+            <Clock className="h-6 w-6" />
             <p className="mt-4 font-display text-2xl font-semibold">
               Horario de atención
             </p>

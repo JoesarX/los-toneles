@@ -34,10 +34,10 @@ export const OnlineOrdersStrip = ({
         <Globe className="h-4 w-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-[9px] font-semibold text-espresso/65">
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-espresso/65">
           Pedidos en línea
         </p>
-        <p className="truncate text-xs font-semibold text-tonel">
+        <p className="truncate text-xs font-bold text-tonel">
           {pendingOnlineOrders.length} por preparar ·{" "}
           {readyOnlineOrders.length} listos
         </p>
@@ -53,7 +53,7 @@ export const OnlineOrdersStrip = ({
           <button
             type="button"
             onClick={onRetry}
-            className="shrink-0 rounded-lg bg-tonel px-2.5 py-1 text-[9px] font-semibold text-cream"
+            className="shrink-0 rounded-full bg-tonel px-2.5 py-1 text-[9px] font-bold text-cream"
           >
             Reintentar
           </button>
@@ -91,13 +91,13 @@ export const OnlineOrdersStrip = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <p className="truncate text-[10px] font-semibold text-tonel">
+                  <p className="truncate text-[10px] font-bold text-tonel">
                     {order.customerName ||
                       order.userEmail ||
                       "Cliente en línea"}
                   </p>
                   <span
-                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide ${
                       isReady
                         ? "bg-amber/15 text-espresso/65"
                         : "bg-terracotta/10 text-terracotta-deep"
@@ -125,17 +125,17 @@ export const OnlineOrdersStrip = ({
     <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
       <Link
         href="/"
-        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-tonel transition-colors hover:bg-sand"
+        className="inline-flex items-center gap-1 rounded-full border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand"
       >
         Sitio
-        <ExternalLink className="h-4 w-4" />
+        <ExternalLink className="h-3 w-3" />
       </Link>
       <Link
         href="/admin/orders"
-        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-tonel transition-colors hover:bg-sand"
+        className="inline-flex items-center gap-1 rounded-full border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand"
       >
         Sala
-        <ArrowUpRight className="h-4 w-4" />
+        <ArrowUpRight className="h-3 w-3" />
       </Link>
     </div>
   </section>

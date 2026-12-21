@@ -18,16 +18,16 @@ export const OptionPickerModal = ({
   useModalA11y(onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-4 backdrop-blur-sm sm:items-center">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="option-picker-title"
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-sand bg-cream p-5 shadow-soft"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-sand bg-cream p-5 shadow-lift"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold text-terracotta-deep">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-deep">
               Elegir opción
             </p>
             <h2
@@ -40,7 +40,7 @@ export const OptionPickerModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-espresso/65 transition-colors hover:bg-sand hover:text-tonel"
+            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4" />
@@ -53,7 +53,7 @@ export const OptionPickerModal = ({
               key={option.title}
               type="button"
               onClick={() => onSelect(option)}
-              className="flex w-full items-center justify-between rounded-2xl border border-sand bg-white px-4 py-3 text-left text-sm font-semibold text-tonel transition-colors hover:border-terracotta/40 hover:bg-sand/40"
+              className="flex w-full items-center justify-between rounded-2xl border border-sand bg-white px-4 py-3 text-left text-sm font-semibold text-tonel transition hover:border-terracotta/40 hover:bg-sand/40"
             >
               <span>{option.title}</span>
               <span className="text-terracotta-deep">

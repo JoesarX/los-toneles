@@ -40,7 +40,7 @@ const AdminNavBar = () => {
               <span className="block font-display text-lg font-semibold">
                 Los Toneles
               </span>
-              <span className="mt-1 block text-[11px] font-medium text-cream/70">
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/70">
                 Administración
               </span>
             </span>
@@ -49,20 +49,20 @@ const AdminNavBar = () => {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cream/15 px-2.5 py-2 text-[11px] font-semibold text-cream/75 transition-colors hover:border-cream/40 hover:text-cream sm:gap-2 sm:px-3 sm:text-xs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-2.5 py-2 text-[11px] font-semibold text-cream/75 transition hover:border-cream/40 hover:text-cream sm:gap-2 sm:px-3 sm:text-xs"
               aria-label="Ver sitio"
               title="Ver sitio"
             >
               <span className="sm:hidden">Sitio</span>
               <span className="hidden sm:inline">Ver sitio</span>
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             {status === "loading" ? (
               <span className="h-8 w-8 animate-pulse rounded-full bg-cream/10" />
             ) : (
               <>
                 <span
-                  className="hidden h-8 w-8 items-center justify-center rounded-full bg-cream/10 text-xs font-semibold text-amber sm:flex"
+                  className="hidden h-8 w-8 items-center justify-center rounded-full bg-cream/10 text-xs font-bold text-amber sm:flex"
                   title={session?.user?.email ?? "Administrador"}
                 >
                   {initial}
@@ -70,7 +70,7 @@ const AdminNavBar = () => {
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="rounded-lg p-2 text-cream/60 transition-colors hover:bg-cream/10 hover:text-cream"
+                  className="rounded-full p-2 text-cream/60 transition hover:bg-cream/10 hover:text-cream"
                   aria-label="Cerrar sesión"
                   title="Cerrar sesión"
                 >
@@ -91,7 +91,7 @@ const AdminNavBar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors sm:px-3.5 sm:py-2 sm:text-sm ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
                   active
                     ? "bg-cream text-tonel"
                     : "text-cream/65 hover:bg-cream/10 hover:text-cream"

@@ -11,7 +11,7 @@ const SiteFooter = () => {
         <div>
           <div className="flex items-center gap-3">
             <span
-              className="flex h-11 w-11 items-center justify-center rounded-lg bg-cream/10 text-amber"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream/10 text-amber"
               aria-hidden="true"
             >
               <svg
@@ -28,7 +28,7 @@ const SiteFooter = () => {
             </span>
             <div>
               <p className="font-display text-2xl font-semibold">Los Toneles</p>
-              <p className="text-xs font-medium text-cream/70">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cream/50">
                 Desde {site.since}
               </p>
             </div>
@@ -43,7 +43,7 @@ const SiteFooter = () => {
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-cream/70">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-cream/45">
             Explora
           </p>
           <ul className="mt-5 space-y-3">
@@ -51,7 +51,7 @@ const SiteFooter = () => {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-cream/80 transition-colors hover:text-amber"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-cream/80 transition hover:text-amber"
                 >
                   {link.label}
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
@@ -62,7 +62,7 @@ const SiteFooter = () => {
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-cream/70">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-cream/45">
             Visítanos
           </p>
           <ul className="mt-5 space-y-4 text-sm text-cream/80">
@@ -72,7 +72,7 @@ const SiteFooter = () => {
                 href={site.mapLink}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-amber"
+                className="transition hover:text-amber"
               >
                 {site.address}
               </a>
@@ -85,7 +85,7 @@ const SiteFooter = () => {
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
               <a
                 href={site.phoneHref}
-                className="font-semibold transition-colors hover:text-amber"
+                className="font-semibold transition hover:text-amber"
               >
                 {site.phone}
               </a>
@@ -95,7 +95,7 @@ const SiteFooter = () => {
       </div>
 
       <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-cream/70 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-cream/45 sm:flex-row sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} Los Toneles. Todos los derechos
             reservados.

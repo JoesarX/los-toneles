@@ -25,7 +25,7 @@ export const TenderPanel = ({
     <div className="flex items-center justify-between gap-2">
       <label
         htmlFor="cash-given"
-        className="text-[10px] font-semibold text-espresso/65"
+        className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65"
       >
         Efectivo recibido
       </label>
@@ -33,14 +33,14 @@ export const TenderPanel = ({
         <button
           type="button"
           onClick={onClearCash}
-          className="inline-flex min-h-10 items-center px-2 text-[9px] font-semibold text-terracotta-deep transition-colors hover:underline"
+          className="text-[9px] font-bold text-terracotta-deep transition hover:text-terracotta-deep"
         >
           Limpiar
         </button>
       )}
     </div>
     <div className="mt-1 flex items-center gap-2 rounded-lg border border-sand bg-white px-2.5 py-2 focus-within:border-terracotta">
-      <span className="text-xs font-semibold text-espresso/65">L.</span>
+      <span className="text-xs font-bold text-espresso/65">L.</span>
       <input
         id="cash-given"
         type="text"
@@ -48,7 +48,7 @@ export const TenderPanel = ({
         value={cashGiven}
         onChange={(event) => onCashInput(event.target.value)}
         placeholder="0.00"
-        className="w-full bg-transparent text-base font-semibold text-tonel outline-none placeholder:text-espresso/25"
+        className="w-full bg-transparent text-base font-bold text-tonel outline-none placeholder:text-espresso/25"
       />
     </div>
     <div className="mt-1.5 grid grid-cols-4 gap-1.5">
@@ -58,7 +58,7 @@ export const TenderPanel = ({
         return (
           <div
             key={bill}
-            className={`flex h-10 overflow-hidden rounded-md border transition-colors ${
+            className={`flex h-8 overflow-hidden rounded-md border transition ${
               count > 0
                 ? "border-terracotta/40 bg-terracotta/10"
                 : "border-tonel/15 bg-white"
@@ -67,14 +67,14 @@ export const TenderPanel = ({
             <button
               type="button"
               onClick={() => onAddBill(bill)}
-              className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap px-1 text-[10px] font-semibold transition-colors hover:bg-sand/70 ${
+              className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap px-1 text-[10px] font-bold transition hover:bg-sand/70 ${
                 count > 0 ? "text-terracotta-deep" : "text-tonel"
               }`}
               aria-label={`Sumar billete de ${bill} lempiras`}
             >
               <span>L.{bill}</span>
               {count > 0 && (
-                <span className="rounded-lg bg-terracotta-deep px-1 text-[8px] text-white">
+                <span className="rounded-full bg-terracotta-deep px-1 text-[8px] text-white">
                   ×{count}
                 </span>
               )}
@@ -83,7 +83,7 @@ export const TenderPanel = ({
               <button
                 type="button"
                 onClick={() => onRemoveBill(bill)}
-                className="w-6 shrink-0 border-l border-terracotta/20 text-[11px] font-semibold text-terracotta-deep transition-colors hover:bg-terracotta/15"
+                className="w-4 shrink-0 border-l border-terracotta/20 text-[11px] font-bold text-terracotta-deep transition hover:bg-terracotta/15"
                 aria-label={`Quitar billete de ${bill} lempiras`}
               >
                 −
@@ -96,7 +96,7 @@ export const TenderPanel = ({
         type="button"
         onClick={onSetExactCash}
         disabled={totalCents <= 0}
-        className="flex h-10 items-center justify-center rounded-md border border-olive/30 bg-white text-[10px] font-semibold text-olive transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-8 items-center justify-center rounded-md border border-olive/25 bg-olive/10 text-[10px] font-bold text-olive transition hover:bg-olive/15 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Exacto
       </button>
