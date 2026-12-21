@@ -1,6 +1,6 @@
 import { getProductPriceLabel } from "@/lib/product-price";
 import type { ProductType } from "@/types/types";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import FavoriteButton from "./FavoriteButton";
@@ -13,7 +13,7 @@ type Props = {
 const ProductCard = ({ product, priority = false }: Props) => {
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-sand bg-white/70 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-amber/60 hover:shadow-lift ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-sand bg-white/70 transition-colors duration-200 hover:border-sand-deep ${
         product.isSoldOut ? "opacity-80" : ""
       }`}
     >
@@ -23,7 +23,7 @@ const ProductCard = ({ product, priority = false }: Props) => {
         className="absolute right-4 top-4 z-10"
       />
       <Link href={`/product/${product.id}`} className="flex h-full flex-col">
-        <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-sand/70 via-cream to-sand/40">
+        <div className="relative aspect-[4/3] overflow-hidden bg-sand/40">
           {product.img ? (
             <Image
               src={product.img}
@@ -31,7 +31,7 @@ const ProductCard = ({ product, priority = false }: Props) => {
               fill
               priority={priority}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-contain p-6 transition duration-500 group-hover:scale-105"
+              className="object-contain p-6"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm font-semibold text-espresso/40">
@@ -40,21 +40,20 @@ const ProductCard = ({ product, priority = false }: Props) => {
           )}
 
           {product.isFeatured && (
-            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-tonel shadow-sm backdrop-blur">
-              <Star className="h-3 w-3 fill-amber text-amber" />
+            <span className="absolute left-4 top-4 rounded-md bg-cream/90 px-3 py-1 text-xs font-semibold text-tonel">
               Favorito
             </span>
           )}
 
           {product.isSoldOut && (
-            <span className="absolute inset-x-4 bottom-4 rounded-full bg-terracotta/95 px-3 py-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur">
+            <span className="absolute inset-x-4 bottom-4 rounded-lg bg-terracotta-deep px-3 py-1.5 text-center text-xs font-semibold text-white">
               Agotado por hoy
             </span>
           )}
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta">
+          <p className="text-xs font-semibold tracking-wide text-terracotta-deep">
             {product.catSlug}
           </p>
           <h3 className="mt-1.5 font-display text-2xl font-semibold leading-tight text-tonel">
@@ -65,10 +64,10 @@ const ProductCard = ({ product, priority = false }: Props) => {
           </p>
 
           <div className="mt-auto flex items-center justify-between border-t border-sand/80 pt-4">
-            <span className="text-base font-bold text-tonel">
+            <span className="text-base font-semibold tabular-nums text-tonel">
               {getProductPriceLabel(product)}
             </span>
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-tonel text-cream transition duration-300 group-hover:bg-terracotta">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-tonel text-cream transition-colors duration-200 group-hover:bg-terracotta-deep">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </div>

@@ -95,7 +95,7 @@ const HeroCarousel = () => {
 
               <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-20 pt-16 sm:px-6 lg:px-8">
                 <div className="max-w-3xl">
-                  <p className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-amber">
+                  <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-amber">
                     <span className="h-px w-10 bg-amber/70" />
                     {slide.kicker}
                   </p>
@@ -108,14 +108,14 @@ const HeroCarousel = () => {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Link
                       href={slide.primary.href}
-                      className="inline-flex items-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-bold text-espresso shadow-lift transition hover:bg-amber-soft"
+                      className="inline-flex items-center gap-2 rounded-lg bg-amber px-6 py-3 text-sm font-semibold text-espresso transition-colors hover:bg-amber-soft"
                     >
                       {slide.primary.label}
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={slide.secondary.href}
-                      className="inline-flex items-center gap-2 rounded-full border border-cream/35 px-6 py-3 text-sm font-semibold text-cream backdrop-blur-sm transition hover:border-cream/70 hover:bg-cream/10"
+                      className="inline-flex items-center gap-2 rounded-lg border border-cream/35 px-6 py-3 text-sm font-semibold text-cream transition-colors hover:border-cream/70 hover:bg-cream/10"
                     >
                       {slide.secondary.label}
                     </Link>
@@ -138,7 +138,7 @@ const HeroCarousel = () => {
                 aria-selected={selected === index}
                 aria-label={`Ir a la diapositiva ${index + 1}`}
                 onClick={() => emblaApi?.scrollTo(index)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                   selected === index
                     ? "w-10 bg-amber"
                     : "w-3 bg-cream/40 hover:bg-cream/70"
@@ -151,7 +151,7 @@ const HeroCarousel = () => {
             <button
               type="button"
               onClick={() => emblaApi?.scrollPrev()}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 text-cream backdrop-blur-sm transition hover:border-cream/70 hover:bg-cream/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 text-cream transition-colors hover:border-cream/70 hover:bg-cream/10"
               aria-label="Diapositiva anterior"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -159,7 +159,7 @@ const HeroCarousel = () => {
             <button
               type="button"
               onClick={() => emblaApi?.scrollNext()}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 text-cream backdrop-blur-sm transition hover:border-cream/70 hover:bg-cream/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 text-cream transition-colors hover:border-cream/70 hover:bg-cream/10"
               aria-label="Siguiente diapositiva"
             >
               <ArrowRight className="h-5 w-5" />
