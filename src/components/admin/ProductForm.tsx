@@ -186,7 +186,7 @@ const ProductForm = ({ mode, product }: Props) => {
         <div>
           <Link
             href="/admin/products"
-            className="inline-flex items-center gap-2 text-xs font-bold text-tonel transition hover:text-terracotta-deep"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-tonel transition-colors hover:text-terracotta-deep"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Volver a productos
@@ -198,7 +198,7 @@ const ProductForm = ({ mode, product }: Props) => {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta-deep px-6 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-terracotta-deep disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-terracotta-deep px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-terracotta-deep disabled:opacity-60"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -211,7 +211,7 @@ const ProductForm = ({ mode, product }: Props) => {
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
-          <section className="rounded-3xl border border-sand bg-white/70 p-5 sm:p-6">
+          <section className="rounded-2xl border border-sand bg-white/70 p-5 sm:p-6">
             <h2 className="font-display text-2xl font-semibold text-tonel">
               Información
             </h2>
@@ -219,7 +219,7 @@ const ProductForm = ({ mode, product }: Props) => {
               <div>
                 <label
                   htmlFor="title"
-                  className="text-xs font-bold uppercase tracking-[0.18em] text-espresso/65"
+                  className="text-xs font-semibold text-espresso/65"
                 >
                   Título
                 </label>
@@ -228,14 +228,14 @@ const ProductForm = ({ mode, product }: Props) => {
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder="Ej. Orden de baleadas"
-                  className="mt-2 w-full rounded-xl border border-sand bg-white px-4 py-3 text-sm text-espresso outline-none transition focus:border-terracotta"
+                  className="mt-2 w-full rounded-xl border border-sand bg-white px-4 py-3 text-sm text-espresso outline-none transition-colors focus:border-terracotta"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="desc"
-                  className="text-xs font-bold uppercase tracking-[0.18em] text-espresso/65"
+                  className="text-xs font-semibold text-espresso/65"
                 >
                   Descripción
                 </label>
@@ -244,8 +244,8 @@ const ProductForm = ({ mode, product }: Props) => {
                   value={desc}
                   onChange={(event) => setDesc(event.target.value)}
                   rows={3}
-                  placeholder="Describe el producto para el menú..."
-                  className="mt-2 w-full resize-none rounded-xl border border-sand bg-white px-4 py-3 text-sm text-espresso outline-none transition focus:border-terracotta"
+                  placeholder="Describe el producto"
+                  className="mt-2 w-full resize-none rounded-xl border border-sand bg-white px-4 py-3 text-sm text-espresso outline-none transition-colors focus:border-terracotta"
                 />
               </div>
 
@@ -253,12 +253,12 @@ const ProductForm = ({ mode, product }: Props) => {
                 <div>
                   <label
                     htmlFor="price"
-                    className="text-xs font-bold uppercase tracking-[0.18em] text-espresso/65"
+                    className="text-xs font-semibold text-espresso/65"
                   >
                     Precio base
                   </label>
                   <div className="mt-2 flex items-center gap-2 rounded-xl border border-sand bg-white px-4 py-3 focus-within:border-terracotta">
-                    <span className="text-sm font-bold text-espresso/65">L.</span>
+                    <span className="text-sm font-semibold text-espresso/65">L.</span>
                     <input
                       id="price"
                       type="number"
@@ -275,7 +275,7 @@ const ProductForm = ({ mode, product }: Props) => {
                 <div>
                   <label
                     htmlFor="category"
-                    className="text-xs font-bold uppercase tracking-[0.18em] text-espresso/65"
+                    className="text-xs font-semibold text-espresso/65"
                   >
                     Categoría
                   </label>
@@ -283,7 +283,7 @@ const ProductForm = ({ mode, product }: Props) => {
                     id="category"
                     value={catSlug}
                     onChange={(event) => setCatSlug(event.target.value)}
-                    className="mt-2 w-full rounded-xl border border-sand bg-white px-4 py-3 text-sm font-semibold text-tonel outline-none transition focus:border-terracotta"
+                    className="mt-2 w-full rounded-xl border border-sand bg-white px-4 py-3 text-sm font-semibold text-tonel outline-none transition-colors focus:border-terracotta"
                   >
                     {categories.map((category) => (
                       <option key={category.dbName} value={category.dbName}>
@@ -296,7 +296,7 @@ const ProductForm = ({ mode, product }: Props) => {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-sand bg-white/70 p-5 sm:p-6">
+          <section className="rounded-2xl border border-sand bg-white/70 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-2xl font-semibold text-tonel">
@@ -306,7 +306,7 @@ const ProductForm = ({ mode, product }: Props) => {
                   Usa el precio final de cada opción, no un extra.
                 </p>
               </div>
-              <span className="rounded-full bg-sand px-3 py-1 text-[11px] font-bold text-tonel">
+              <span className="rounded-full bg-sand px-3 py-1 text-[11px] font-semibold text-tonel">
                 {options.length}
               </span>
             </div>
@@ -321,7 +321,7 @@ const ProductForm = ({ mode, product }: Props) => {
                     {option.title}
                   </span>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-terracotta-deep">
+                    <span className="text-sm font-semibold text-terracotta-deep">
                       {formatMoney(option.additionalPrice)}
                     </span>
                     <button
@@ -331,7 +331,7 @@ const ProductForm = ({ mode, product }: Props) => {
                           current.filter((item) => item.title !== option.title)
                         )
                       }
-                      className="text-espresso/65 transition hover:text-terracotta-deep"
+                      className="text-espresso/65 transition-colors hover:text-terracotta-deep"
                       aria-label={`Eliminar opción ${option.title}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -360,7 +360,7 @@ const ProductForm = ({ mode, product }: Props) => {
               <button
                 type="button"
                 onClick={handleAddOption}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tonel px-4 py-2.5 text-xs font-bold text-cream transition hover:bg-tonel-deep"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tonel px-4 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-tonel-deep"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Agregar
@@ -370,11 +370,11 @@ const ProductForm = ({ mode, product }: Props) => {
         </div>
 
         <div className="space-y-5">
-          <section className="rounded-3xl border border-sand bg-white/70 p-5">
+          <section className="rounded-2xl border border-sand bg-white/70 p-5">
             <h2 className="font-display text-xl font-semibold text-tonel">
               Imagen
             </h2>
-            <div className="relative mt-3 aspect-square overflow-hidden rounded-2xl border border-sand bg-gradient-to-br from-sand/60 to-cream">
+            <div className="relative mt-3 aspect-square overflow-hidden rounded-2xl border border-sand bg-sand/40">
               {img.trim() ? (
                 <Image
                   src={img.trim()}
@@ -391,7 +391,7 @@ const ProductForm = ({ mode, product }: Props) => {
               )}
             </div>
             <label
-              className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-tonel px-4 py-2.5 text-xs font-bold text-cream transition hover:bg-tonel-deep ${
+              className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-tonel px-4 py-2.5 text-xs font-semibold text-cream transition-colors hover:bg-tonel-deep ${
                 uploading ? "pointer-events-none opacity-60" : ""
               }`}
             >
@@ -421,14 +421,14 @@ const ProductForm = ({ mode, product }: Props) => {
             </p>
           </section>
 
-          <section className="rounded-3xl border border-sand bg-white/70 p-5">
+          <section className="rounded-2xl border border-sand bg-white/70 p-5">
             <h2 className="font-display text-xl font-semibold text-tonel">
               Publicación
             </h2>
             <div className="mt-3 space-y-3">
               <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-sand bg-cream/50 px-4 py-3">
                 <div>
-                  <p className="text-sm font-bold text-tonel">Visible</p>
+                  <p className="text-sm font-semibold text-tonel">Visible</p>
                   <p className="text-[11px] text-espresso/65">
                     Aparece en el menú.
                   </p>
@@ -442,7 +442,7 @@ const ProductForm = ({ mode, product }: Props) => {
               </label>
               <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-sand bg-cream/50 px-4 py-3">
                 <div>
-                  <p className="text-sm font-bold text-tonel">Destacado</p>
+                  <p className="text-sm font-semibold text-tonel">Destacado</p>
                   <p className="text-[11px] text-espresso/65">
                     Aparece en la página principal.
                   </p>
@@ -456,7 +456,7 @@ const ProductForm = ({ mode, product }: Props) => {
               </label>
               <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-sand bg-cream/50 px-4 py-3">
                 <div>
-                  <p className="text-sm font-bold text-tonel">Agotado</p>
+                  <p className="text-sm font-semibold text-tonel">Agotado</p>
                   <p className="text-[11px] text-espresso/65">
                     Se muestra en el menú, pero no se puede pedir.
                   </p>
