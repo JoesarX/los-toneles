@@ -14,13 +14,9 @@ export const metadata: Metadata = {
 const MenuPage = () => {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-sand/70 bg-gradient-to-b from-sand/60 to-cream">
-        <div
-          className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-terracotta/10 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-          <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-terracotta">
+      <section className="border-b border-sand/70 bg-sand/40">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-terracotta-deep">
             <span className="h-px w-10 bg-terracotta/60" />
             Nuestra carta
           </p>
@@ -41,9 +37,9 @@ const MenuPage = () => {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-[2rem] border border-sand bg-white/60 p-6 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl border border-sand bg-white/60 p-6 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tonel/10 text-tonel">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-tonel/10 text-tonel">
               <UtensilsCrossed className="h-5 w-5" />
             </span>
             <div>
@@ -58,14 +54,14 @@ const MenuPage = () => {
           <div className="flex flex-wrap gap-3">
             <a
               href={site.phoneHref}
-              className="inline-flex items-center gap-2 rounded-full border border-tonel/20 px-4 py-2.5 text-sm font-semibold text-tonel transition hover:bg-sand"
+              className="inline-flex items-center gap-2 rounded-lg border border-tonel/20 px-4 py-2.5 text-sm font-semibold text-tonel transition-colors hover:bg-sand"
             >
               <Phone className="h-4 w-4" />
               Llamar
             </a>
             <Link
               href="/contact-us"
-              className="inline-flex items-center gap-2 rounded-full bg-tonel px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-tonel-deep"
+              className="inline-flex items-center gap-2 rounded-lg bg-tonel px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-tonel-deep"
             >
               <Clock className="h-4 w-4" />
               Horarios y ubicación

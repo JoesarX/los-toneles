@@ -31,7 +31,7 @@ const links = [
 
 const BrandMark = ({ className = "" }: { className?: string }) => (
   <span
-    className={`flex h-10 w-10 items-center justify-center rounded-2xl bg-tonel text-cream shadow-soft ${className}`}
+    className={`flex h-10 w-10 items-center justify-center rounded-lg bg-tonel text-cream ${className}`}
     aria-hidden="true"
   >
     <svg
@@ -62,11 +62,11 @@ const CartLink = ({ onClick }: { onClick?: () => void }) => {
     <Link
       href="/cart"
       onClick={onClick}
-      className="relative inline-flex items-center gap-2 rounded-full bg-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-soft transition hover:bg-terracotta-deep"
+      className="relative inline-flex items-center gap-2 rounded-lg bg-terracotta-deep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-deep/90"
     >
       <ShoppingBag className="h-4 w-4" />
       <span className="hidden sm:inline">Carrito</span>
-      <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 text-[11px] font-bold text-espresso">
+      <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 text-[11px] font-semibold tabular-nums text-espresso">
         {count}
       </span>
     </Link>
@@ -130,12 +130,12 @@ const SiteHeader = () => {
             className="group flex items-center gap-3"
             aria-label="Los Toneles, inicio"
           >
-            <BrandMark className="transition group-hover:-rotate-6" />
+            <BrandMark />
             <span className="leading-none">
               <span className="block font-display text-xl font-semibold tracking-tight text-tonel sm:text-2xl">
                 Los Toneles
               </span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-espresso/50">
+              <span className="mt-1 block text-[11px] font-medium text-espresso/70">
                 {site.tagline}
               </span>
             </span>
@@ -146,7 +146,7 @@ const SiteHeader = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                   isActive(link.href)
                     ? "text-tonel"
                     : "text-espresso/65 hover:text-tonel"
@@ -167,7 +167,7 @@ const SiteHeader = () => {
               <div className="flex items-center gap-2">
                 <Link
                   href="/orders"
-                  className="inline-flex items-center gap-2 rounded-full border border-tonel/20 px-3 py-2 text-sm font-semibold text-tonel transition hover:bg-sand"
+                  className="inline-flex items-center gap-2 rounded-lg border border-tonel/20 px-3 py-2 text-sm font-semibold text-tonel transition-colors hover:bg-sand"
                 >
                   <ReceiptText className="h-4 w-4" />
                   Mis pedidos
@@ -175,7 +175,7 @@ const SiteHeader = () => {
                 {isAdmin && (
                   <Link
                     href="/admin/orders"
-                    className="inline-flex items-center gap-2 rounded-full border border-tonel/20 px-3 py-2 text-sm font-semibold text-tonel transition hover:bg-sand"
+                    className="inline-flex items-center gap-2 rounded-lg border border-tonel/20 px-3 py-2 text-sm font-semibold text-tonel transition-colors hover:bg-sand"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     Admin
@@ -190,7 +190,7 @@ const SiteHeader = () => {
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="rounded-full p-2 text-espresso/60 transition hover:bg-sand hover:text-tonel"
+                  className="rounded-lg p-2 text-espresso/70 transition-colors hover:bg-sand hover:text-tonel"
                   aria-label="Cerrar sesión"
                   title="Cerrar sesión"
                 >
@@ -200,7 +200,7 @@ const SiteHeader = () => {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-tonel transition hover:bg-sand"
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-tonel transition-colors hover:bg-sand"
               >
                 <User className="h-4 w-4" />
                 Iniciar sesión
@@ -213,7 +213,7 @@ const SiteHeader = () => {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="rounded-full p-2.5 text-tonel transition hover:bg-sand"
+              className="rounded-lg p-2.5 text-tonel transition-colors hover:bg-sand"
               aria-label="Abrir menú"
               aria-expanded={open}
             >
@@ -275,7 +275,7 @@ const SiteHeader = () => {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-2xl px-4 py-3 text-lg font-semibold transition ${
+                  className={`rounded-lg px-4 py-3 text-lg font-semibold transition-colors ${
                     isActive(link.href)
                       ? "bg-tonel text-cream"
                       : "text-espresso hover:bg-sand"
@@ -286,7 +286,7 @@ const SiteHeader = () => {
               ))}
             </nav>
 
-            <p className="mt-8 px-4 text-[11px] font-bold uppercase tracking-[0.22em] text-espresso/45">
+            <p className="mt-8 px-4 text-sm font-semibold text-espresso/70">
               Categorías
             </p>
             <div className="mt-2 flex flex-col">
@@ -295,7 +295,7 @@ const SiteHeader = () => {
                   key={category.slug}
                   href={`/menu/${category.slug}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-semibold text-tonel transition hover:bg-sand"
+                  className="flex items-center justify-between rounded-lg px-4 py-3 text-base font-semibold text-tonel transition-colors hover:bg-sand"
                 >
                   <span>{category.title}</span>
                   <ChevronRight className="h-4 w-4 text-espresso/40" />
@@ -303,24 +303,24 @@ const SiteHeader = () => {
               ))}
             </div>
 
-            <div className="mt-8 rounded-3xl bg-sand/70 p-5">
+            <div className="mt-8 rounded-2xl bg-sand/70 p-5">
               <p className="font-display text-lg font-semibold text-tonel">
                 Visítanos
               </p>
               <div className="mt-3 space-y-3 text-sm text-espresso/75">
                 <p className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-deep" />
                   {site.address}
                 </p>
                 <p className="flex items-start gap-2.5">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-deep" />
                   {site.hours}
                 </p>
                 <a
                   href={site.phoneHref}
                   className="flex items-start gap-2.5 font-semibold text-tonel"
                 >
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-deep" />
                   {site.phone}
                 </a>
               </div>
@@ -356,7 +356,7 @@ const SiteHeader = () => {
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-tonel px-4 py-3 text-sm font-semibold text-cream"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-tonel px-4 py-3 text-sm font-semibold text-cream"
               >
                 <User className="h-4 w-4" />
                 Iniciar sesión
@@ -366,7 +366,7 @@ const SiteHeader = () => {
               <Link
                 href="/orders"
                 onClick={() => setOpen(false)}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-tonel/20 px-4 py-3 text-sm font-semibold text-tonel"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-tonel/20 px-4 py-3 text-sm font-semibold text-tonel"
               >
                 <ReceiptText className="h-4 w-4" />
                 Mis pedidos
@@ -376,7 +376,7 @@ const SiteHeader = () => {
               <Link
                 href="/admin/orders"
                 onClick={() => setOpen(false)}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-tonel/20 px-4 py-3 text-sm font-semibold text-tonel"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-tonel/20 px-4 py-3 text-sm font-semibold text-tonel"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Administración
