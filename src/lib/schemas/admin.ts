@@ -1,3 +1,8 @@
+import {
+  PERMISSION_KEYS,
+  ROLE_VALUES,
+  type PermissionKey,
+} from "@/lib/permissions";
 import { STATS_RANGES } from "@/types/stats";
 import { z } from "zod";
 
@@ -60,3 +65,46 @@ export const exportQuerySchema = z
   );
 
 export type ExportQueryInput = z.infer<typeof exportQuerySchema>;
+
+/** GET /api/admin/users — search/filter/pagination (all server-side). */
+export const usersQuerySchema = z
+  .object({
+    q: z.string().trim().max(100).optional(),
+    filter: z
+      .enum(["all", "panel", "customers", "blocked"])
+      .default("all"),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce
+      .number()
+      .int()
+      .refine((value) => [10, 25, 50, 100].includes(value), {
+        message: "Tamaño de página inválido.",
+      })
+      .default(25),
+  })
+  .strict();
+
+export type UsersQueryInput = z.infer<typeof usersQuerySchema>;
+
+/** PATCH /api/admin/users/[id] — role/permissions and/or block toggle. */
+export const updateUserSchema = z
+  .object({
+    role: z.enum(ROLE_VALUES).optional(),
+    permissions: z
+      .array(z.enum(PERMISSION_KEYS))
+      .max(PERMISSION_KEYS.length)
+      .optional(),
+    isBlocked: z.boolean().optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.role !== undefined ||
+      value.permissions !== undefined ||
+      value.isBlocked !== undefined,
+    { message: "No hay nada que cambiar." }
+  );
+
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+export type { PermissionKey };

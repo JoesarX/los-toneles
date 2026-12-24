@@ -44,6 +44,13 @@ model User {
   emailVerified DateTime?
   image         String?
   isAdmin       Boolean       @default(false)
+  // Role preset (customer|cashier|manager|admin|custom) + granular
+  // permissions from src/lib/permissions.ts. isAdmin stays synced
+  // (role != customer && permissions non-empty) for legacy checks.
+  role          String        @default("customer")
+  permissions   String[]      @default([])
+  // Blocked users cannot sign in, order online, or comment (trolls).
+  isBlocked     Boolean       @default(false)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @default(now())
   accounts      Account[]

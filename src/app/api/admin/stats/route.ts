@@ -16,6 +16,7 @@ import {
   type StatsResponse,
   type StatTimelinePoint,
 } from "@/types/stats";
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -338,7 +339,7 @@ const sourceLabel = (source: string) =>
 export async function GET(req: NextRequest) {
   const session = await getAuthSession();
 
-  if (!session?.user.isAdmin) {
+  if (!hasPermission(session?.user, "stats")) {
     return NextResponse.json(
       { message: "You are not allowed!" },
       { status: 403 }

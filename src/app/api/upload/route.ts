@@ -1,3 +1,4 @@
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
@@ -39,7 +40,7 @@ const detectImageType = async (file: File): Promise<string | null> => {
 export const POST = async (req: NextRequest) => {
   const session = await getAuthSession();
 
-  if (!session?.user.isAdmin) {
+  if (!hasPermission(session?.user, "products")) {
     return NextResponse.json(
       { message: "You are not allowed!" },
       { status: 403 }

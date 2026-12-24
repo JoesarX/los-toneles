@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import type { CashSession } from "@/generated/prisma/client";
 import { cashSessionActionSchema } from "@/lib/schemas/admin";
 import { validationResponse } from "@/lib/schemas/shared";
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -59,7 +60,7 @@ const summarize = async (session: CashSession): Promise<CashSummary> => {
 export const GET = async () => {
   const auth = await getAuthSession();
 
-  if (!auth?.user.isAdmin) {
+  if (!auth || !hasPermission(auth.user, "register")) {
     return NextResponse.json(
       { message: "You are not allowed!" },
       { status: 403 }
@@ -88,7 +89,7 @@ export const GET = async () => {
 export const POST = async (req: NextRequest) => {
   const auth = await getAuthSession();
 
-  if (!auth?.user.isAdmin) {
+  if (!auth || !hasPermission(auth.user, "register")) {
     return NextResponse.json(
       { message: "You are not allowed!" },
       { status: 403 }

@@ -1,6 +1,7 @@
 import { toProduct } from "@/lib/products";
 import { createProductSchema } from "@/lib/schemas/products";
 import { validationResponse } from "@/lib/schemas/shared";
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -9,7 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const GET = async () => {
     const session = await getAuthSession();
 
-    if (session?.user.isAdmin) {
+    if (hasPermission(session?.user, "products")) {
         try {
             // prototype:
             // const #nombreVariable = await prisma.#nombreTabla.findMany({
@@ -48,7 +49,7 @@ export const GET = async () => {
 };
 export const POST = async (req: NextRequest) => {
     const session = await getAuthSession();
-    if (session?.user.isAdmin) {
+    if (hasPermission(session?.user, "products")) {
         try {
             const parsed = createProductSchema.safeParse(await req.json());
             if (!parsed.success) {

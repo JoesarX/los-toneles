@@ -1,5 +1,5 @@
 ﻿# Agent map - los-toneles
-Updated: 2026-12-20. Keep this current; future sessions should trust it over rediscovery.
+Updated: 2026-12-24. Keep this current; future sessions should trust it over rediscovery.
 
 ## Stack
 Next.js 16.5 / React 19 / TypeScript / Tailwind 4 / Prisma 7 (pg adapter) / NextAuth 4 / TanStack Query / Zustand / Zod 4 / Vitest. Node 22.x required locally.
@@ -21,7 +21,8 @@ Vercel deploys; daily health DB keepalive via Vercel Cron + GitHub Actions. CRON
 | `src/app/offline/` | Offline/PWA page |
 | `src/components/site/` | Site components |
 | `src/components/admin/` | Admin components |
-| `src/lib/` | Shared logic, `src/lib/schemas/` Zod schemas, money/contrast helpers |
+| `src/lib/` | Shared logic, `src/lib/schemas/` Zod schemas, money/contrast helpers; `permissions.ts` = roles/granular perms (`customer|cashier|manager|admin|custom` presets), `users-admin.ts` = Admin→Usuarios serialization |
+| `src/app/(admin)/admin/users/` + `/api/admin/users` | User management: server-side search/filter/pagination (table on desktop, cards on mobile), change role/permissions, block/unblock (`isBlocked` also denies sign-in, online orders, comments). Needs `users` permission; last-admin + no-self-edit guards. **Deploy order: apply migration before the code** (generated client selects the new columns) |
 | `src/data/` | Static data |
 | `src/types/`, `src/utils/` | Types and utilities |
 | `src/generated/prisma/` | Generated Prisma client - do not hand-edit |

@@ -1,6 +1,7 @@
 import { toProduct } from "@/lib/products";
 import { updateProductSchema } from "@/lib/schemas/products";
 import { validationResponse } from "@/lib/schemas/shared";
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
@@ -19,7 +20,7 @@ export const GET = async (
     const { id } = await params;
     try {
         const session = await getAuthSession();
-        const product = session?.user.isAdmin
+        const product = hasPermission(session?.user, "products")
             ? await prisma.product.findUnique({ where: { id } })
             : await prisma.product.findFirst({
                 where: { id, isVisible: true },
@@ -55,7 +56,7 @@ export const PUT = async (
     const { id } = await params;
     const session = await getAuthSession();
 
-    if (session?.user.isAdmin) {
+    if (hasPermission(session?.user, "products")) {
         try {
             const parsed = updateProductSchema.safeParse(await req.json());
             if (!parsed.success) {
@@ -101,7 +102,7 @@ export const DELETE = async (
     const { id } = await params;
     const session = await getAuthSession();
 
-    if (session?.user.isAdmin) {
+    if (hasPermission(session?.user, "products")) {
         try {
             await prisma.product.delete({
                 where: {

@@ -1,3 +1,4 @@
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import { fromCents, toCents } from "@/lib/money";
@@ -25,7 +26,11 @@ export const PUT = async (
 ) => {
   const session = await getAuthSession();
 
-  if (!session?.user.isAdmin) {
+  // Órdenes en línea (atender) o Caja (editar/cancelar ventas del POS).
+  if (
+    !hasPermission(session?.user, "orders") &&
+    !hasPermission(session?.user, "register")
+  ) {
     return new NextResponse(
       JSON.stringify({ message: "You are not allowed!" }),
       { status: 403 }

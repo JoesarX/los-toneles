@@ -1,6 +1,7 @@
 import { exportQuerySchema } from "@/lib/schemas/admin";
 import { validationResponse } from "@/lib/schemas/shared";
 import type { CartItemType } from "@/types/types";
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import type { Prisma } from "@/generated/prisma/client";
@@ -32,7 +33,7 @@ const parseDate = (value: string | null) => {
 export const GET = async (req: NextRequest) => {
   const session = await getAuthSession();
 
-  if (!session?.user.isAdmin) {
+  if (!hasPermission(session?.user, "stats")) {
     return NextResponse.json(
       { message: "You are not allowed!" },
       { status: 403 }

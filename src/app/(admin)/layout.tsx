@@ -1,4 +1,5 @@
 import AdminNavBar from "@/components/AdminNavBar";
+import { hasAdminAccess } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { redirect } from "next/navigation";
 
@@ -16,7 +17,7 @@ export default async function AdminLayout({
 }) {
   const session = await getAuthSession();
 
-  if (!session?.user.isAdmin) {
+  if (!hasAdminAccess(session?.user)) {
     redirect("/login");
   }
 

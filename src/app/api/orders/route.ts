@@ -1,3 +1,4 @@
+import { hasPermission } from "@/lib/permissions";
 import { getAuthSession } from "@/utils/auth";
 import { prisma } from "@/utils/connect";
 import {
@@ -46,8 +47,11 @@ export const GET = async (req: NextRequest) => {
       filters.status = { in: OPEN_STATUSES };
     }
 
+    const canSeeAll =
+      hasPermission(session.user, "orders") ||
+      hasPermission(session.user, "register");
     const orders = await prisma.orders.findMany({
-      where: session.user.isAdmin
+      where: canSeeAll
         ? filters
         : {
             ...filters,
@@ -90,8 +94,18 @@ export const POST = async (req: NextRequest) => {
     }
     const body = parsed.data;
 
-    const isAdmin = session.user.isAdmin === true;
-    const isRegister = isAdmin && body.source === "register";
+    if (session.user.isBlocked) {
+      return new NextResponse(
+        JSON.stringify({
+          message:
+            "Tu cuenta está bloqueada y no puede hacer pedidos. Si crees que es un error, habla con el local.",
+        }),
+        { status: 403 }
+      );
+    }
+
+    const canUseRegister = hasPermission(session.user, "register");
+    const isRegister = canUseRegister && body.source === "register";
     const source = isRegister ? "register" : "online";
     const userEmail = isRegister ? null : session.user.email ?? null;
 
@@ -125,8 +139,11 @@ export const POST = async (req: NextRequest) => {
       }
     }
 
+    const canSetStatus =
+      hasPermission(session.user, "orders") ||
+      hasPermission(session.user, "register");
     const status =
-      isAdmin && body.status && isOrderStatus(body.status)
+      canSetStatus && body.status && isOrderStatus(body.status)
         ? body.status
         : "pending";
 

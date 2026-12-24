@@ -1,6 +1,7 @@
 "use client";
 
 import { signOut, useSession } from "next-auth/react";
+import { hasPermission, type PermissionKey } from "@/lib/permissions";
 import {
   BarChart3,
   Calculator,
@@ -8,23 +9,36 @@ import {
   ExternalLink,
   LogOut,
   MessageSquareHeart,
+  Users,
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const links = [
-  { href: "/admin/orders", label: "Órdenes", icon: ClipboardList },
-  { href: "/admin/register", label: "Caja", icon: Calculator },
-  { href: "/admin/stats", label: "Estadísticas", icon: BarChart3 },
-  { href: "/admin/products", label: "Productos", icon: UtensilsCrossed },
-  { href: "/admin/feedback", label: "Comentarios", icon: MessageSquareHeart },
+const links: {
+  href: string;
+  label: string;
+  icon: typeof ClipboardList;
+  permission: PermissionKey;
+}[] = [
+  { href: "/admin/orders", label: "Órdenes", icon: ClipboardList, permission: "orders" },
+  { href: "/admin/register", label: "Caja", icon: Calculator, permission: "register" },
+  { href: "/admin/stats", label: "Estadísticas", icon: BarChart3, permission: "stats" },
+  { href: "/admin/products", label: "Productos", icon: UtensilsCrossed, permission: "products" },
+  { href: "/admin/feedback", label: "Comentarios", icon: MessageSquareHeart, permission: "feedback" },
+  { href: "/admin/users", label: "Usuarios", icon: Users, permission: "users" },
 ];
 
 const AdminNavBar = () => {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const initial = session?.user?.email?.charAt(0).toUpperCase() ?? "A";
+  // While the session loads, show everything (avoids a flickering menu);
+  // afterwards only the sections this person has permission for.
+  const visibleLinks =
+    status === "loading"
+      ? links
+      : links.filter((link) => hasPermission(session?.user, link.permission));
 
   if (pathname === "/admin/register") return null;
 
@@ -85,7 +99,7 @@ const AdminNavBar = () => {
           className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] lg:[mask-image:none]"
           aria-label="Administración"
         >
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
               <Link
