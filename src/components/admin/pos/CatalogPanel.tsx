@@ -39,7 +39,10 @@ export const CatalogPanel = ({
 }: CatalogPanelProps) => {
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
+    // Sold-out items are not shown in the register at all: the cashier
+    // only sees what can actually be sold right now.
     return products
+      .filter((product) => !product.isSoldOut)
       .filter((product) => {
         const matchesCategory =
           activeCategory === "Todo" || product.catSlug === activeCategory;
@@ -50,10 +53,6 @@ export const CatalogPanel = ({
         return matchesCategory && matchesSearch;
       })
       .sort((a, b) => {
-        if (a.isSoldOut !== b.isSoldOut) {
-          return a.isSoldOut ? 1 : -1;
-        }
-
         const categoryDifference =
           (categoryOrder.get(a.catSlug) ?? 99) -
           (categoryOrder.get(b.catSlug) ?? 99);
@@ -65,7 +64,7 @@ export const CatalogPanel = ({
   }, [products, search, activeCategory]);
 
   return (
-    <section className="flex min-h-0 flex-col rounded-2xl border border-sand bg-white/70 p-3">
+    <section className="flex h-full min-h-0 flex-col rounded-2xl border border-sand bg-white/70 p-3">
       <div className="flex shrink-0 items-center gap-2 rounded-xl border border-sand bg-cream/70 px-3 py-2">
         <Search className="h-4 w-4 shrink-0 text-espresso/65" />
         <input
@@ -132,8 +131,7 @@ export const CatalogPanel = ({
                 key={product.id}
                 type="button"
                 onClick={() => onAddProduct(product)}
-                disabled={product.isSoldOut}
-                className="group flex min-w-0 flex-col gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition hover:border-terracotta/40 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-sand disabled:hover:shadow-none sm:flex-row sm:items-center"
+                className="group flex min-w-0 flex-col gap-2 overflow-hidden rounded-xl border border-sand bg-white p-2 text-left transition hover:border-terracotta/40 hover:shadow-md sm:flex-row sm:items-center"
               >
                 <div className="relative h-20 w-full shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-sand/60 to-cream sm:h-14 sm:w-14">
                   {product.img ? (
@@ -158,13 +156,9 @@ export const CatalogPanel = ({
                     <p className="whitespace-nowrap text-sm font-bold text-terracotta-deep sm:text-xs">
                       {formatMoney(getProductUnitPrice(product))}
                     </p>
-                    {product.isSoldOut ? (
-                      <span className="shrink-0 rounded-full bg-terracotta/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-terracotta-deep">
-                        Agotado
-                      </span>
-                    ) : product.options && product.options.length > 0 ? (
+                    {product.options && product.options.length > 0 ? (
                       <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-espresso/65">
-                        Opc.
+                        Opciones
                       </span>
                     ) : (
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta-deep">

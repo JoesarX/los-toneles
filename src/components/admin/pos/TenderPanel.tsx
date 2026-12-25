@@ -33,9 +33,9 @@ export const TenderPanel = ({
         <button
           type="button"
           onClick={onClearCash}
-          className="text-[9px] font-bold text-terracotta-deep transition hover:text-terracotta-deep"
+          className="inline-flex min-h-9 items-center rounded-full border border-terracotta/30 bg-terracotta/5 px-3 py-1.5 text-[11px] font-bold text-terracotta-deep transition hover:bg-terracotta/15"
         >
-          Limpiar
+          Limpiar efectivo
         </button>
       )}
     </div>
@@ -58,7 +58,7 @@ export const TenderPanel = ({
         return (
           <div
             key={bill}
-            className={`flex h-8 overflow-hidden rounded-md border transition ${
+            className={`flex h-9 overflow-hidden rounded-md border transition ${
               count > 0
                 ? "border-terracotta/40 bg-terracotta/10"
                 : "border-tonel/15 bg-white"
@@ -83,7 +83,7 @@ export const TenderPanel = ({
               <button
                 type="button"
                 onClick={() => onRemoveBill(bill)}
-                className="w-4 shrink-0 border-l border-terracotta/20 text-[11px] font-bold text-terracotta-deep transition hover:bg-terracotta/15"
+                className="w-9 shrink-0 border-l border-terracotta/20 text-base font-bold text-terracotta-deep transition hover:bg-terracotta/15"
                 aria-label={`Quitar billete de ${bill} lempiras`}
               >
                 −
@@ -96,7 +96,7 @@ export const TenderPanel = ({
         type="button"
         onClick={onSetExactCash}
         disabled={totalCents <= 0}
-        className="flex h-8 items-center justify-center rounded-md border border-olive/25 bg-olive/10 text-[10px] font-bold text-olive transition hover:bg-olive/15 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-9 items-center justify-center rounded-md border border-olive/25 bg-olive/10 text-[11px] font-bold text-olive transition hover:bg-olive/15 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Exacto
       </button>

@@ -18,7 +18,12 @@ export const OptionPickerModal = ({
   useModalA11y(onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-4 backdrop-blur-sm sm:items-center">
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-4 backdrop-blur-sm sm:items-center"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -36,11 +41,14 @@ export const OptionPickerModal = ({
             >
               {product.title}
             </h2>
+            <p className="mt-1 text-xs text-espresso/80">
+              El precio que ves es el precio final si eliges esa opción.
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
+            className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4" />

@@ -97,12 +97,12 @@ const AdminNavBar = () => {
         </div>
 
         <nav
-          className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] lg:[mask-image:none]"
+          className="no-scrollbar -mx-1 flex snap-x snap-proximity items-center gap-1 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] lg:[mask-image:none]"
           aria-label="Administración"
         >
           <Link
             href="/admin"
-            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
+            className={`inline-flex shrink-0 snap-start items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
               pathname === "/admin"
                 ? "bg-cream text-tonel"
                 : "text-cream/65 hover:bg-cream/10 hover:text-cream"
@@ -117,7 +117,7 @@ const AdminNavBar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
+                className={`inline-flex shrink-0 snap-start items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${
                   active
                     ? "bg-cream text-tonel"
                     : "text-cream/65 hover:bg-cream/10 hover:text-cream"

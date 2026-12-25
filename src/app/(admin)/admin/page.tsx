@@ -172,7 +172,7 @@ const AdminHomePage = async () => {
         Resumen del día
       </p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
-        <h1 className="font-display text-4xl font-semibold capitalize text-tonel sm:text-5xl">
+        <h1 className="font-display text-4xl font-semibold text-tonel sm:text-5xl">
           Hoy en Los Toneles
         </h1>
         <p className="text-sm font-semibold capitalize text-espresso/75">
@@ -209,10 +209,16 @@ const AdminHomePage = async () => {
                 <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-espresso/75">
                   {card.label}
                 </span>
-                <span className="mt-0.5 block truncate font-display text-2xl font-semibold text-tonel">
+                <span
+                  className="mt-0.5 block font-display text-2xl font-semibold text-tonel"
+                  title={card.value}
+                >
                   {card.value}
                 </span>
-                <span className="block truncate text-xs text-espresso/80">
+                <span
+                  className="block truncate text-xs text-espresso/80"
+                  title={card.hint}
+                >
                   {card.hint}
                 </span>
               </span>

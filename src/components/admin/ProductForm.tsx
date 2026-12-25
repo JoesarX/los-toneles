@@ -283,6 +283,10 @@ const ProductForm = ({ mode, product }: Props) => {
                       className="w-full bg-transparent text-sm font-semibold text-tonel outline-none"
                     />
                   </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-espresso/75">
+                    Si agregas opciones abajo, cada una tiene su propio
+                    precio final.
+                  </p>
                 </div>
 
                 <div>
@@ -344,7 +348,7 @@ const ProductForm = ({ mode, product }: Props) => {
                           current.filter((item) => item.title !== option.title)
                         )
                       }
-                      className="text-espresso/65 transition hover:text-terracotta-deep"
+                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-espresso/75 transition hover:bg-terracotta/10 hover:text-terracotta-deep"
                       aria-label={`Eliminar opción ${option.title}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -429,9 +433,9 @@ const ProductForm = ({ mode, product }: Props) => {
               placeholder="Pega el enlace de la imagen (opcional)"
               className="mt-2 w-full rounded-xl border border-sand bg-white px-3 py-2.5 text-xs outline-none focus:border-terracotta"
             />
-            <p className="mt-2 text-[11px] leading-relaxed text-espresso/65">
-              Sube un archivo (máx. 4 MB) o pega una URL. Las imágenes se
-              guardan en Vercel Blob.
+            <p className="mt-2 text-[11px] leading-relaxed text-espresso/75">
+              Sube un archivo (máx. 4 MB) o pega una URL. Recomendado:
+              foto cuadrada, sin texto necesario.
             </p>
           </section>
 

@@ -179,7 +179,7 @@ const OrderCard = ({
       </div>
 
       {order.notes && (
-        <p className="mt-2 rounded-xl bg-amber/10 px-3 py-2 text-[11px] leading-relaxed text-espresso/60">
+        <p className="mt-2 rounded-xl bg-amber/10 px-3 py-2 text-[11px] leading-relaxed text-espresso/75">
           {order.notes}
         </p>
       )}
@@ -212,7 +212,7 @@ const OrderCard = ({
             type="button"
             onClick={() => onChange(action.next)}
             disabled={pendingStatus === action.next}
-            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition disabled:opacity-60 ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition disabled:opacity-60 ${
               order.status === "ready"
                 ? "bg-olive text-white hover:bg-olive/90"
                 : order.status === "cancelled"
@@ -255,10 +255,22 @@ const OrderCard = ({
 
 const AdminOrdersPage = () => {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
-  const [dateFilter, setDateFilter] = useState<DateFilter>("today");
+  // Deep links from Usuarios: /admin/orders?search=<email>&date=all
+  const [search, setSearch] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("search") ?? "")
+  );
+  const [dateFilter, setDateFilter] = useState<DateFilter>(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("date") === "all"
+      ? "all"
+      : "today"
+  );
   const [customDate, setCustomDate] = useState(() => dayKey(new Date()));
   const [cancelTarget, setCancelTarget] = useState<OrderType | null>(null);
+  const [reopenTarget, setReopenTarget] = useState<OrderType | null>(null);
+
   const [pendingStatus, setPendingStatus] = useState<OrderStatus | undefined>();
   const [pendingOrderId, setPendingOrderId] = useState<string | undefined>();
 
@@ -482,7 +494,7 @@ const AdminOrdersPage = () => {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-sand bg-white/70 p-4"
+            className="rounded-3xl border border-sand bg-white/70 p-4"
           >
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
@@ -528,7 +540,7 @@ const AdminOrdersPage = () => {
           </button>
         </div>
       ) : isLoading ? (
-        <div className="mt-8 grid gap-4 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
           {ORDER_STATUSES.map((status) => (
             <div
               key={status}
@@ -565,13 +577,23 @@ const AdminOrdersPage = () => {
                       <OrderCard
                         key={order.id}
                         order={order}
-                        onChange={(status) =>
+                        onChange={(status) => {
+                          // Reopening settled/cancelled orders changes
+                          // money counts: always confirm first.
+                          if (
+                            status === "pending" &&
+                            (order.status === "paid" ||
+                              order.status === "cancelled")
+                          ) {
+                            setReopenTarget(order);
+                            return;
+                          }
                           updateStatus.mutate({
                             id: order.id,
                             status,
                             prevStatus: order.status as OrderStatus,
-                          })
-                        }
+                          });
+                        }}
                         onRequestCancel={() => setCancelTarget(order)}
                         pendingStatus={
                           pendingOrderId === order.id
@@ -590,6 +612,37 @@ const AdminOrdersPage = () => {
             );
           })}
         </div>
+      )}
+
+      {reopenTarget && (
+        <ConfirmDialog
+          title={
+            reopenTarget.status === "paid"
+              ? "¿Reabrir este pedido pagado?"
+              : "¿Reactivar este pedido cancelado?"
+          }
+          message={
+            reopenTarget.status === "paid"
+              ? "El pedido volverá a Pendiente y dejará de contar como venta cobrada hasta cobrarlo de nuevo."
+              : "El pedido volverá a Pendiente para prepararlo de nuevo."
+          }
+          confirmLabel={
+            reopenTarget.status === "paid"
+              ? "Sí, reabrir pedido"
+              : "Sí, reactivar pedido"
+          }
+          variant="primary"
+          onCancel={() => setReopenTarget(null)}
+          onConfirm={() => {
+            const order = reopenTarget;
+            setReopenTarget(null);
+            updateStatus.mutate({
+              id: order.id,
+              status: "pending",
+              prevStatus: order.status as OrderStatus,
+            });
+          }}
+        />
       )}
 
       {cancelTarget && (

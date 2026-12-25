@@ -243,7 +243,7 @@ export const CashSessionModal = ({
             <button
               type="button"
               onClick={() => onSave("open")}
-              disabled={isSaving}
+              disabled={isSaving || parseTenderInput(startingCash) === null}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tonel px-4 py-3 text-sm font-bold text-cream transition hover:bg-tonel-deep disabled:opacity-50"
             >
               {isSaving ? (

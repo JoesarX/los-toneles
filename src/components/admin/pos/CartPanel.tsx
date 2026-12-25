@@ -73,7 +73,7 @@ export const CartPanel = ({
   isSubmitting,
   onSubmit,
 }: CartPanelProps) => (
-  <aside className="flex min-h-0 flex-col rounded-2xl border border-sand bg-white/80 p-3 shadow-sm">
+  <aside className="flex h-full min-h-0 flex-col rounded-2xl border border-sand bg-white/80 p-3 shadow-sm">
     {editingOrder && (
       <div className="mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-amber/35 bg-amber/10 px-2.5 py-2">
         <p className="min-w-0 truncate text-[10px] font-bold text-espresso/70">
@@ -82,7 +82,7 @@ export const CartPanel = ({
         <button
           type="button"
           onClick={onDiscardEdit}
-          className="shrink-0 rounded-full bg-tonel px-2.5 py-1 text-[9px] font-bold text-cream"
+          className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-tonel px-3 py-2 text-[11px] font-bold text-cream"
         >
           Descartar
         </button>
@@ -101,9 +101,9 @@ export const CartPanel = ({
         <button
           type="button"
           onClick={onClearCart}
-          className="text-[10px] font-bold text-terracotta-deep transition hover:text-terracotta-deep"
+          className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-terracotta-deep bg-terracotta/5 px-3 py-2 text-[11px] font-bold text-terracotta-deep transition hover:bg-terracotta/15"
         >
-          Vaciar
+          Vaciar venta
         </button>
       )}
     </div>
@@ -181,7 +181,7 @@ export const CartPanel = ({
               <button
                 type="button"
                 onClick={() => onChangeQuantity(item, -1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-sand/70 text-tonel transition hover:bg-sand"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sand/70 text-tonel transition hover:bg-sand"
                 aria-label={`Quitar uno de ${item.title}`}
               >
                 <Minus className="h-3 w-3" />
@@ -192,7 +192,7 @@ export const CartPanel = ({
               <button
                 type="button"
                 onClick={() => onChangeQuantity(item, 1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-sand/70 text-tonel transition hover:bg-sand"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sand/70 text-tonel transition hover:bg-sand"
                 aria-label={`Agregar uno de ${item.title}`}
               >
                 <Plus className="h-3 w-3" />
@@ -200,7 +200,7 @@ export const CartPanel = ({
               <button
                 type="button"
                 onClick={() => onRemoveItem(item)}
-                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-md text-espresso/65 transition hover:bg-terracotta/10 hover:text-terracotta-deep"
+                className="ml-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sand/70 text-espresso/75 transition hover:bg-terracotta/15 hover:text-terracotta-deep"
                 aria-label={`Eliminar ${item.title}`}
               >
                 <Trash2 className="h-3 w-3" />
@@ -230,7 +230,7 @@ export const CartPanel = ({
               cashValid ? "text-olive" : "text-espresso/65"
             }`}
           >
-            {formatMoney(cashValid ? fromCents(changeCents) : 0)}
+            {cashValid ? formatMoney(fromCents(changeCents)) : "—"}
           </p>
         </div>
       </div>

@@ -80,7 +80,7 @@ const ChangeBadge = ({ value }: { value: number | null }) => {
   if (value === null) {
     return (
       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-espresso/65">
-        Sin comparación
+        Sin datos del período anterior
       </span>
     );
   }
@@ -134,7 +134,7 @@ const StatCard = ({
         <Icon className="h-4 w-4" />
       </span>
     </div>
-    <p className="mt-3 font-display text-3xl font-semibold leading-none text-tonel">
+    <p className="mt-3 font-display text-2xl font-semibold leading-none text-tonel">
       {value}
     </p>
     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -229,6 +229,11 @@ const TimelineChart = ({ data }: { data: StatsResponse }) => {
           })}
         </div>
       </div>
+      {data.timeline.length > 14 && (
+        <p className="mt-2 text-[11px] font-semibold text-espresso/70">
+          Desliza hacia un lado para ver más días →
+        </p>
+      )}
       {data.timeline.every((point) => point.orders === 0) && (
         <p className="mt-2 text-center text-[11px] text-espresso/65">
           Sin ventas pagadas en este periodo.
@@ -316,9 +321,54 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
     ...data.hourly.map((hour) => hour.orders),
     1
   );
+  const previousTicket =
+    summary.previousRevenue !== null &&
+    summary.previousPaidOrders !== null &&
+    summary.previousPaidOrders > 0
+      ? summary.previousRevenue / summary.previousPaidOrders
+      : null;
+  const ticketChangePct =
+    previousTicket !== null && previousTicket > 0
+      ? ((summary.averageOrderValue - previousTicket) / previousTicket) * 100
+      : null;
+
+  const bestWeekday = [...data.weekdays].sort(
+    (a, b) => b.revenue - a.revenue
+  )[0];
+  const peakHour = [...data.hourly].sort(
+    (a, b) => b.revenue - a.revenue
+  )[0];
+  const hourLabel = (hour: number) => {
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    return `${h12}:00 ${hour < 12 ? "a. m." : "p. m."}`;
+  };
+  const takeaways = [
+    bestWeekday && bestWeekday.revenue > 0
+      ? `Tu mejor día fue el ${bestWeekday.label.toLowerCase()} con ${formatMoney(bestWeekday.revenue)} en pedidos pagados.`
+      : null,
+    peakHour && peakHour.revenue > 0
+      ? `Tu hora más fuerte fue alrededor de las ${hourLabel(peakHour.hour)} (${formatNumber(peakHour.orders)} pedidos).`
+      : null,
+    data.topProducts[0]
+      ? `Tu producto estrella fue ${data.topProducts[0].title} (${formatMoney(data.topProducts[0].revenue)}).`
+      : null,
+  ].filter((item): item is string => Boolean(item));
 
   return (
     <div className="space-y-6">
+      {takeaways.length > 0 && (
+        <section className="rounded-3xl border border-tonel/20 bg-tonel p-5 text-cream shadow-sm">
+          <h2 className="font-display text-xl font-semibold">
+            Resumen en palabras
+          </h2>
+          <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-cream/90">
+            {takeaways.map((sentence) => (
+              <li key={sentence}>{sentence}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Ingresos"
@@ -329,11 +379,12 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
           change={summary.revenueChangePct}
         />
         <StatCard
-          label="Ticket promedio"
+          label="Promedio por venta"
           value={formatMoney(summary.averageOrderValue)}
-          hint="por orden pagada"
+          hint="cuánto gasta un cliente por compra"
           icon={Receipt}
           tone="terracotta"
+          change={ticketChangePct}
         />
         <StatCard
           label="Artículos vendidos"
@@ -381,6 +432,10 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
           tone="olive"
         />
       </div>
+      <p className="-mt-3 text-[11px] text-espresso/70">
+        La comparación con el período anterior aplica a Ingresos, Órdenes
+        pagadas y Promedio por venta.
+      </p>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <SectionCard
@@ -552,7 +607,7 @@ const StatsDashboard = ({ data }: { data: StatsResponse }) => {
               <div
                 key={hour.hour}
                 className={`rounded-xl border border-sand/70 px-1.5 py-2 text-center ${
-                  intensity > 0.45 ? "text-white" : "text-espresso/65"
+                  intensity > 0.3 ? "text-white" : "text-espresso"
                 }`}
                 style={{
                   backgroundColor:
@@ -750,6 +805,11 @@ const AdminStatsPage = () => {
             </button>
           ))}
         </div>
+        <p className="mt-2.5 text-[11px] leading-relaxed text-espresso/70">
+          Los rangos con números cuentan hacia atrás desde ahora (por
+          ejemplo, “7 días” = los últimos 7 días, no esta semana
+          calendario).
+        </p>
 
         {range === "custom" && (
           <div className="mt-3 flex flex-col gap-2 border-t border-sand pt-3 sm:flex-row sm:items-end">

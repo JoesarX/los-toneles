@@ -1,6 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { spanishErrorMessage } from "@/lib/api-errors";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,10 +10,19 @@ import {
   MessageSquare,
   Search,
   Star,
+  Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { toast } from "react-toastify";
 
-type SortKey = "recent" | "oldest" | "web" | "food";
+type SortKey =
+  | "recent"
+  | "oldest"
+  | "web"
+  | "food"
+  | "web-worst"
+  | "food-worst";
 
 interface Comment {
   id: string;
@@ -51,9 +62,11 @@ const average = (values: number[]) =>
     : 0;
 
 const AdminCommentsPage = () => {
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("recent");
   const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<Comment | null>(null);
 
   const {
     data: comments = [],
@@ -63,9 +76,42 @@ const AdminCommentsPage = () => {
     queryKey: ["admin-comments"],
     queryFn: async () => {
       const response = await fetch("/api/comments", { cache: "no-store" });
-      if (!response.ok) throw new Error("No se pudieron cargar los comentarios.");
-      return response.json();
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudieron cargar los comentarios."
+          )
+        );
+      }
+      return body;
     },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/comments/${id}`, {
+        method: "DELETE",
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudo eliminar el comentario."
+          )
+        );
+      }
+      return body;
+    },
+    onSuccess: () => {
+      toast.success("Comentario eliminado.");
+      queryClient.invalidateQueries({ queryKey: ["admin-comments"] });
+    },
+    onError: (error: Error) => toast.error(error.message),
   });
 
   const filtered = useMemo(() => {
@@ -88,6 +134,10 @@ const AdminCommentsPage = () => {
           return b.ratingWeb - a.ratingWeb;
         case "food":
           return b.ratingFood - a.ratingFood;
+        case "web-worst":
+          return a.ratingWeb - b.ratingWeb;
+        case "food-worst":
+          return a.ratingFood - b.ratingFood;
         default:
           return (
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -122,17 +172,17 @@ const AdminCommentsPage = () => {
         {[
           { label: "Comentarios", value: String(comments.length) },
           {
-            label: "Prom. web",
+            label: "Promedio web",
             value: average(comments.map((item) => item.ratingWeb)).toFixed(1),
           },
           {
-            label: "Prom. comida",
+            label: "Promedio comida",
             value: average(comments.map((item) => item.ratingFood)).toFixed(1),
           },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-sand bg-white/70 p-4"
+            className="rounded-3xl border border-sand bg-white/70 p-4"
           >
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
@@ -170,6 +220,8 @@ const AdminCommentsPage = () => {
           <option value="oldest">Más antiguos</option>
           <option value="web">Mejor calificación web</option>
           <option value="food">Mejor calificación comida</option>
+          <option value="food-worst">Peor calificación comida</option>
+          <option value="web-worst">Peor calificación web</option>
         </select>
       </div>
 
@@ -203,11 +255,21 @@ const AdminCommentsPage = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="truncate font-display text-xl font-semibold text-tonel">
+                    <h2
+                      className="truncate font-display text-xl font-semibold text-tonel"
+                      title={comment.title}
+                    >
                       {comment.title}
                     </h2>
-                    <p className="mt-0.5 truncate text-[11px] text-espresso/65">
-                      {comment.userEmail} · {formatDate(comment.createdAt)}
+                    <p className="mt-0.5 truncate text-[11px] text-espresso/75">
+                      <Link
+                        href={`/admin/orders?search=${encodeURIComponent(comment.userEmail)}&date=all`}
+                        title="Ver pedidos de esta persona"
+                        className="font-semibold text-tonel underline decoration-tonel/30 underline-offset-2 transition hover:decoration-tonel"
+                      >
+                        {comment.userEmail}
+                      </Link>{" "}
+                      · {formatDate(comment.createdAt)}
                     </p>
                   </div>
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tonel text-xs font-bold text-cream">
@@ -215,7 +277,7 @@ const AdminCommentsPage = () => {
                   </div>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-espresso/70">
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-espresso/80">
                   {comment.comment}
                 </p>
 
@@ -232,6 +294,18 @@ const AdminCommentsPage = () => {
                     </p>
                     <Stars value={comment.ratingFood} />
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(comment)}
+                    disabled={
+                      deleteMutation.isPending &&
+                      deleteMutation.variables === comment.id
+                    }
+                    className="ml-auto inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-terracotta-deep bg-terracotta/5 px-3.5 py-2 text-xs font-bold text-terracotta-deep transition hover:bg-terracotta/15 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                    Eliminar comentario
+                  </button>
                 </div>
               </article>
             ))}
@@ -243,7 +317,7 @@ const AdminCommentsPage = () => {
                 type="button"
                 onClick={() => setPage(Math.max(1, safePage - 1))}
                 disabled={safePage === 1}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
                 aria-label="Página anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -255,7 +329,7 @@ const AdminCommentsPage = () => {
                     key={pageNumber}
                     type="button"
                     onClick={() => setPage(pageNumber)}
-                    className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold transition ${
+                    className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold transition ${
                       pageNumber === safePage
                         ? "bg-tonel text-cream"
                         : "border border-sand bg-white/70 text-tonel hover:bg-sand"
@@ -269,7 +343,7 @@ const AdminCommentsPage = () => {
                 type="button"
                 onClick={() => setPage(Math.min(totalPages, safePage + 1))}
                 disabled={safePage === totalPages}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-sand bg-white/70 text-tonel transition hover:bg-sand disabled:opacity-40"
                 aria-label="Página siguiente"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -277,6 +351,20 @@ const AdminCommentsPage = () => {
             </div>
           )}
         </>
+      )}
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title="¿Eliminar este comentario?"
+          message={`Se eliminará el comentario de ${deleteTarget.userEmail} (“${deleteTarget.title}”). Esta acción no se puede deshacer.`}
+          confirmLabel="Sí, eliminar comentario"
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            const target = deleteTarget;
+            setDeleteTarget(null);
+            deleteMutation.mutate(target.id);
+          }}
+        />
       )}
     </div>
   );

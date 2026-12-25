@@ -40,8 +40,6 @@ const AdminProductsPage = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todo");
   const [confirmDelete, setConfirmDelete] = useState<ProductType | null>(null);
-  const [confirmSoldOut, setConfirmSoldOut] =
-    useState<ProductType | null>(null);
   // Timers for soft-deleted products (hidden first, hard-deleted after
   // the undo window closes).
   const pendingDeleteTimers = useRef(
@@ -215,7 +213,7 @@ const AdminProductsPage = () => {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-sand bg-white/70 p-4"
+            className="rounded-3xl border border-sand bg-white/70 p-4"
           >
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-espresso/65">
               {stat.label}
@@ -373,11 +371,11 @@ const AdminProductsPage = () => {
                       }`}
                     >
                       {product.isVisible ? (
-                        <Eye className="h-4 w-4 shrink-0" />
-                      ) : (
                         <EyeOff className="h-4 w-4 shrink-0" />
+                      ) : (
+                        <Eye className="h-4 w-4 shrink-0" />
                       )}
-                      {product.isVisible ? "Visible" : "Oculto"}
+                      {product.isVisible ? "Ocultar" : "Mostrar"}
                     </button>
                     <button
                       type="button"
@@ -399,31 +397,8 @@ const AdminProductsPage = () => {
                           product.isFeatured ? "fill-amber text-amber" : ""
                         }`}
                       />
-                      {product.isFeatured ? "Destacado" : "Destacar"}
+                      {product.isFeatured ? "Quitar destacado" : "Destacar"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!product.isSoldOut) {
-                          setConfirmSoldOut(product);
-                          return;
-                        }
-                        updateProduct.mutate({
-                          id: product.id,
-                          data: { isSoldOut: false },
-                        });
-                      }}
-                      disabled={updating}
-                      className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
-                        product.isSoldOut
-                          ? "border-2 border-terracotta-deep bg-terracotta/10 text-terracotta-deep hover:bg-terracotta/15"
-                          : "border-tonel/15 bg-white text-tonel hover:bg-sand"
-                      }`}
-                    >
-                      <PackageX className="h-4 w-4 shrink-0" />
-                      {product.isSoldOut ? "Agotado" : "Disponible"}
-                    </button>
-
                     <Link
                       href={`/admin/products/edit-product/${product.id}`}
                       className="ml-auto inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-tonel px-3.5 py-2 text-xs font-bold text-cream transition hover:bg-tonel-deep"
@@ -465,22 +440,6 @@ const AdminProductsPage = () => {
               id: product.id,
               data: { isVisible: false },
               undoTitle: product.title,
-            });
-          }}
-        />
-      )}
-      {confirmSoldOut && (
-        <ConfirmDialog
-          title="¿Marcar como agotado?"
-          message={`"${confirmSoldOut.title}" se seguirá viendo en el menú, pero nadie podrá pedirlo hasta que lo marques disponible otra vez.`}
-          confirmLabel="Sí, marcar agotado"
-          onCancel={() => setConfirmSoldOut(null)}
-          onConfirm={() => {
-            const product = confirmSoldOut;
-            setConfirmSoldOut(null);
-            updateProduct.mutate({
-              id: product.id,
-              data: { isSoldOut: true },
             });
           }}
         />

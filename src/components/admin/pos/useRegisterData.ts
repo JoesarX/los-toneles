@@ -9,7 +9,6 @@ const HISTORY_LIMIT = 40;
 /** All register-page queries (products, online orders, history, cash). */
 export const useRegisterData = ({
   historyOpen,
-  cashOpen,
 }: {
   historyOpen: boolean;
   cashOpen: boolean;
@@ -87,8 +86,10 @@ export const useRegisterData = ({
       const data = await response.json();
       return data.session ?? null;
     },
-    enabled: cashOpen,
+    // Always loaded: the header shows whether a caja is open.
     refetchOnMount: "always",
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
 
   return {

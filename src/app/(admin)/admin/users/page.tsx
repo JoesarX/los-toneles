@@ -31,6 +31,7 @@ import {
   UserRoundCheck,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -197,7 +198,7 @@ const AdminUsersPage = () => {
   // it cannot resize columns: the table uses fixed layout widths).
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setIsDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -350,7 +351,7 @@ const AdminUsersPage = () => {
     };
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${styles[preset]}`}
+        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${styles[preset]} ${user.isBlocked ? "opacity-60" : ""}`}
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
         {roleLabel(preset)}
@@ -386,9 +387,19 @@ const AdminUsersPage = () => {
               </span>
             )}
           </span>
-          <span className="block max-w-40 truncate text-xs text-espresso/85 sm:max-w-56">
-            {user.email ?? "Sin correo"}
-          </span>
+          {user.email ? (
+            <Link
+              href={`/admin/orders?search=${encodeURIComponent(user.email)}&date=all`}
+              title="Ver pedidos de esta persona"
+              className="block max-w-40 truncate text-xs text-espresso/85 underline decoration-tonel/25 underline-offset-2 transition hover:text-tonel hover:decoration-tonel sm:max-w-56"
+            >
+              {user.email}
+            </Link>
+          ) : (
+            <span className="block max-w-40 truncate text-xs text-espresso/85 sm:max-w-56">
+              Sin correo
+            </span>
+          )}
         </span>
       </div>
     );
@@ -428,7 +439,7 @@ const AdminUsersPage = () => {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="min-w-0 rounded-2xl border border-sand bg-white/70 p-3 sm:p-4"
+            className="min-w-0 rounded-3xl border border-sand bg-white/70 p-3 sm:p-4"
           >
             <p className="break-words text-[9px] font-bold uppercase tracking-[0.02em] text-espresso/75 sm:text-[10px] sm:tracking-[0.18em]">
               {stat.label}
@@ -504,7 +515,7 @@ const AdminUsersPage = () => {
       ) : (
         <>
           {/* Desktop/tablet: table */}
-          <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-sand bg-white/80 shadow-sm md:block">
+          <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-sand bg-white/80 shadow-sm lg:block">
             <table className="w-full min-w-[940px] table-fixed">
               <colgroup>
                 <col style={{ width: "20%" }} />
@@ -563,7 +574,7 @@ const AdminUsersPage = () => {
           </div>
 
           {/* Mobile: cards */}
-          <div className="mt-6 grid gap-3 md:hidden">
+          <div className="mt-6 grid gap-3 lg:hidden">
             {users.map((user) => (
               <article
                 key={user.id}

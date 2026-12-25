@@ -1,3 +1,7 @@
+import {
+  isOrderStatus,
+  orderStatusMeta,
+} from "@/lib/orders";
 import { exportQuerySchema } from "@/lib/schemas/admin";
 import { validationResponse } from "@/lib/schemas/shared";
 import type { CartItemType } from "@/types/types";
@@ -101,7 +105,7 @@ export const GET = async (req: NextRequest) => {
       "Estado",
       "Pago",
       "Programado",
-      "Articulos",
+      "Artículos",
       "Total",
       "Recibido",
       "Cambio",
@@ -126,9 +130,17 @@ export const GET = async (req: NextRequest) => {
         dateTime.format(order.createdAt),
         order.customerName || (order.source === "register" ? "Cliente en local" : ""),
         order.userEmail,
-        order.source === "register" ? "Caja" : "En linea",
-        order.status,
-        order.paymentMethod,
+        order.source === "register" ? "Caja" : "En línea",
+        isOrderStatus(order.status)
+          ? orderStatusMeta[order.status].label
+          : order.status,
+        order.paymentMethod === "cash"
+          ? "Efectivo"
+          : order.paymentMethod === "card"
+            ? "Tarjeta"
+            : order.paymentMethod === "transfer"
+              ? "Transferencia"
+              : order.paymentMethod,
         order.scheduledFor ? dateTime.format(order.scheduledFor) : "",
         itemText,
         Number(order.price),
@@ -142,17 +154,26 @@ export const GET = async (req: NextRequest) => {
       .map((row) => row.map(escapeCell).join(","))
       .join("\r\n");
 
-    const filename = `los-toneles-ordenes-${new Date()
-      .toISOString()
-      .slice(0, 10)}.csv`;
+    const dayStamp = (d: Date) => d.toISOString().slice(0, 10);
+    const rangeLabel =
+      from && to
+        ? `${dayStamp(from)}_a_${dayStamp(to)}`
+        : from
+          ? `desde-${dayStamp(from)}`
+          : to
+            ? `hasta-${dayStamp(to)}`
+            : dayStamp(new Date());
+    const filename = `los-toneles-ordenes-${rangeLabel}.csv`;
 
-    return new NextResponse(`\uFEFF${csv}`, {
-      headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "no-store",
-      },
-    });
+    const headers: Record<string, string> = {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+    };
+    // Surface the 5,000-row safety cap instead of truncating silently.
+    if (orders.length >= 5000) headers["X-Filas-Truncadas"] = "5000";
+
+    return new NextResponse(`\uFEFF${csv}`, { headers });
   } catch (error) {
     console.log(error);
     return NextResponse.json(

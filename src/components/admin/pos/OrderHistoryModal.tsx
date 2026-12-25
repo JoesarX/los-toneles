@@ -39,7 +39,12 @@ export const OrderHistoryModal = ({
   useModalA11y(onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-3 backdrop-blur-sm sm:items-center">
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-3 backdrop-blur-sm sm:items-center"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -62,7 +67,7 @@ export const OrderHistoryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
             aria-label="Cerrar historial"
           >
             <X className="h-4 w-4" />
@@ -144,7 +149,7 @@ export const OrderHistoryModal = ({
                         <button
                           type="button"
                           onClick={() => onEdit(order)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand"
+                          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-tonel/15 bg-white px-3.5 py-2 text-xs font-bold text-tonel transition hover:bg-sand"
                         >
                           <Pencil className="h-3 w-3" />
                           Editar
@@ -153,7 +158,7 @@ export const OrderHistoryModal = ({
                           type="button"
                           onClick={() => onCancel(order)}
                           disabled={pending}
-                          className="inline-flex items-center gap-1 rounded-lg border border-terracotta/20 px-2.5 py-1.5 text-[10px] font-bold text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
+                          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-terracotta-deep bg-terracotta/5 px-3.5 py-2 text-xs font-bold text-terracotta-deep transition hover:bg-terracotta/15 disabled:opacity-50"
                         >
                           {pending ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -169,7 +174,7 @@ export const OrderHistoryModal = ({
                         type="button"
                         onClick={() => onReactivate(order)}
                         disabled={pending}
-                        className="inline-flex items-center gap-1 rounded-lg border border-tonel/15 bg-white px-2.5 py-1.5 text-[10px] font-bold text-tonel transition hover:bg-sand disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-tonel/15 bg-white px-3.5 py-2 text-xs font-bold text-tonel transition hover:bg-sand disabled:opacity-50"
                       >
                         {pending ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
