@@ -4,6 +4,7 @@ import type { OrderType, ProductType } from "@/types/types";
 import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { CashSessionModal } from "@/components/admin/pos/CashSessionModal";
 import { CartPanel } from "@/components/admin/pos/CartPanel";
 import { CatalogPanel } from "@/components/admin/pos/CatalogPanel";
@@ -32,6 +33,7 @@ const AdminRegisterPage = () => {
   const [editingOrder, setEditingOrder] = useState<OrderType | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [cashOpen, setCashOpen] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<OrderType | null>(null);
 
   const {
     products,
@@ -173,14 +175,7 @@ const AdminRegisterPage = () => {
   };
 
   const cancelSale = (order: OrderType) => {
-    if (
-      !window.confirm(
-        `¿Cancelar la venta #${orderRef(order.id)} por ${formatMoney(order.price)}?`
-      )
-    ) {
-      return;
-    }
-    updateHistoryStatus(order, "cancelled");
+    setCancelTarget(order);
   };
 
   return (
@@ -261,6 +256,20 @@ const AdminRegisterPage = () => {
           onEdit={startEdit}
           onCancel={cancelSale}
           onReactivate={(order) => updateHistoryStatus(order, "paid")}
+        />
+      )}
+
+      {cancelTarget && (
+        <ConfirmDialog
+          title="¿Cancelar esta venta?"
+          message={`La venta #${orderRef(cancelTarget.id)} por ${formatMoney(cancelTarget.price)} no contará en el cierre de caja ni en las estadísticas. Si fue un error, puedes reactivarla desde el historial.`}
+          confirmLabel="Sí, cancelar venta"
+          onCancel={() => setCancelTarget(null)}
+          onConfirm={() => {
+            const order = cancelTarget;
+            setCancelTarget(null);
+            updateHistoryStatus(order, "cancelled");
+          }}
         />
       )}
 

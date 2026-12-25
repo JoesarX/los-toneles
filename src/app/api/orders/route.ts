@@ -24,7 +24,7 @@ export const GET = async (req: NextRequest) => {
 
   if (!session) {
     return new NextResponse(
-      JSON.stringify({ message: "You are not authenticated!" }),
+      JSON.stringify({ message: "Tu sesión expiró. Vuelve a iniciar sesión." }),
       { status: 401 }
     );
   }
@@ -70,7 +70,7 @@ export const GET = async (req: NextRequest) => {
   } catch (err) {
     console.log(err);
     return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+      JSON.stringify({ message: "Algo salió mal. Inténtalo de nuevo." }),
       { status: 500 }
     );
   }
@@ -82,7 +82,7 @@ export const POST = async (req: NextRequest) => {
 
   if (!session) {
     return new NextResponse(
-      JSON.stringify({ message: "You are not authenticated!" }),
+      JSON.stringify({ message: "Tu sesión expiró. Vuelve a iniciar sesión." }),
       { status: 401 }
     );
   }
@@ -111,7 +111,7 @@ export const POST = async (req: NextRequest) => {
 
     if (!isRegister && !userEmail) {
       return new NextResponse(
-        JSON.stringify({ message: "Missing user email." }),
+        JSON.stringify({ message: "Falta el correo de tu cuenta." }),
         { status: 400 }
       );
     }
@@ -222,7 +222,7 @@ export const POST = async (req: NextRequest) => {
   } catch (err) {
     console.log(err);
     return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+      JSON.stringify({ message: "Algo salió mal. Inténtalo de nuevo." }),
       { status: 500 }
     );
   }

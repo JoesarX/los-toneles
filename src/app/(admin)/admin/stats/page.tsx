@@ -85,18 +85,25 @@ const ChangeBadge = ({ value }: { value: number | null }) => {
     );
   }
 
-  const positive = value >= 0;
+  const positive = value > 0;
   const Icon = positive ? ArrowUpRight : ArrowDownRight;
 
   return (
     <span
       className={`inline-flex items-center gap-1 text-[10px] font-bold ${
-        positive ? "text-olive" : "text-terracotta-deep"
+        value === 0
+          ? "text-espresso/65"
+          : positive
+            ? "text-olive"
+            : "text-terracotta-deep"
       }`}
     >
-      <Icon className="h-3 w-3" />
-      {formatPercent(value)}
-      <span className="font-semibold text-espresso/65">vs. anterior</span>
+      <Icon className="h-3 w-3 shrink-0" />
+      {value === 0
+        ? "igual que el período anterior"
+        : positive
+          ? `${formatPercent(value)} más que el período anterior`
+          : `${Math.abs(value).toFixed(1)}% menos que el período anterior`}
     </span>
   );
 };

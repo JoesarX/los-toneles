@@ -42,7 +42,7 @@ export const POST = async (req: NextRequest) => {
 
   if (!hasPermission(session?.user, "products")) {
     return NextResponse.json(
-      { message: "You are not allowed!" },
+      { message: "No tienes permiso para hacer esto." },
       { status: 403 }
     );
   }

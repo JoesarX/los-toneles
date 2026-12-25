@@ -62,7 +62,7 @@ export const GET = async () => {
 
   if (!auth || !hasPermission(auth.user, "register")) {
     return NextResponse.json(
-      { message: "You are not allowed!" },
+      { message: "No tienes permiso para hacer esto." },
       { status: 403 }
     );
   }
@@ -91,7 +91,7 @@ export const POST = async (req: NextRequest) => {
 
   if (!auth || !hasPermission(auth.user, "register")) {
     return NextResponse.json(
-      { message: "You are not allowed!" },
+      { message: "No tienes permiso para hacer esto." },
       { status: 403 }
     );
   }

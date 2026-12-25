@@ -1,6 +1,9 @@
 "use client";
 
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { toastWithUndo } from "@/components/admin/undoToast";
 import { categories } from "@/data/categories";
+import { spanishErrorMessage } from "@/lib/api-errors";
 import type { ProductType } from "@/types/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 import { formatMoney } from "@/lib/money";
@@ -36,6 +39,21 @@ const AdminProductsPage = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todo");
+  const [confirmDelete, setConfirmDelete] = useState<ProductType | null>(null);
+  const [confirmSoldOut, setConfirmSoldOut] =
+    useState<ProductType | null>(null);
+  // Timers for soft-deleted products (hidden first, hard-deleted after
+  // the undo window closes).
+  const pendingDeleteTimers = useRef(
+    new Map<string, ReturnType<typeof setTimeout>>()
+  );
+  useEffect(() => {
+    const timers = pendingDeleteTimers.current;
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
 
   const {
     data: products = [],
@@ -47,8 +65,17 @@ const AdminProductsPage = () => {
       const response = await fetch("/api/products/admin", {
         cache: "no-store",
       });
-      if (!response.ok) throw new Error("No se pudieron cargar los productos.");
-      return response.json();
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudieron cargar los productos. Pulsa Reintentar."
+          )
+        );
+      }
+      return body;
     },
   });
 
@@ -61,18 +88,55 @@ const AdminProductsPage = () => {
       data: Partial<
         Pick<ProductType, "isVisible" | "isFeatured" | "isSoldOut">
       >;
+      quiet?: boolean;
+      undoTitle?: string;
     }) => {
       const response = await fetch(`/api/products/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (!response.ok) throw new Error("No se pudo actualizar el producto.");
-      return response.json();
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudo actualizar el producto."
+          )
+        );
+      }
+      return body;
     },
-    onSuccess: () => {
-      toast.success("Producto actualizado.");
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      if (variables.undoTitle) {
+        // Soft delete: product is hidden; hard-delete after the undo window.
+        const { id } = variables;
+        const existing = pendingDeleteTimers.current.get(id);
+        if (existing) clearTimeout(existing);
+        const timer = setTimeout(() => {
+          pendingDeleteTimers.current.delete(id);
+          deleteProduct.mutate(id);
+        }, 7000);
+        pendingDeleteTimers.current.set(id, timer);
+        toastWithUndo(
+          `"${variables.undoTitle}" se ocultó y se eliminará en unos segundos.`,
+          () => {
+            const pending = pendingDeleteTimers.current.get(id);
+            if (pending) clearTimeout(pending);
+            pendingDeleteTimers.current.delete(id);
+            updateProduct.mutate({
+              id,
+              data: { isVisible: true },
+              quiet: true,
+            });
+            toast.success("Producto restaurado.");
+          }
+        );
+        return;
+      }
+      if (!variables.quiet) toast.success("Producto actualizado.");
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -82,8 +146,17 @@ const AdminProductsPage = () => {
       const response = await fetch(`/api/products/${id}`, {
         method: "DELETE",
       });
-      if (!response.ok) throw new Error("No se pudo eliminar el producto.");
-      return response.json();
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudo eliminar el producto."
+          )
+        );
+      }
+      return body;
     },
     onSuccess: () => {
       toast.success("Producto eliminado.");
@@ -283,7 +356,7 @@ const AdminProductsPage = () => {
                     {priceLabel(product)}
                   </p>
 
-                  <div className="mt-auto flex items-center gap-2 border-t border-sand/80 pt-3">
+                  <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-sand/80 pt-3">
                     <button
                       type="button"
                       onClick={() =>
@@ -293,16 +366,18 @@ const AdminProductsPage = () => {
                         })
                       }
                       disabled={updating}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-tonel/15 text-tonel transition hover:bg-sand disabled:opacity-50"
-                      title={
-                        product.isVisible ? "Ocultar producto" : "Mostrar producto"
-                      }
+                      className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                        product.isVisible
+                          ? "border-olive/40 bg-olive/10 text-tonel hover:bg-olive/20"
+                          : "border-tonel/15 bg-white text-espresso/75 hover:bg-sand"
+                      }`}
                     >
                       {product.isVisible ? (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4 shrink-0" />
                       ) : (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4 shrink-0" />
                       )}
+                      {product.isVisible ? "Visible" : "Oculto"}
                     </button>
                     <button
                       type="button"
@@ -313,82 +388,61 @@ const AdminProductsPage = () => {
                         })
                       }
                       disabled={updating}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
                         product.isFeatured
-                          ? "border-amber/40 bg-amber/15 text-terracotta-deep"
-                          : "border-tonel/15 text-tonel hover:bg-sand"
+                          ? "border-amber/60 bg-amber/15 text-terracotta-deep hover:bg-amber/25"
+                          : "border-tonel/15 bg-white text-tonel hover:bg-sand"
                       }`}
-                      title={
-                        product.isFeatured
-                          ? "Quitar de destacados"
-                          : "Hacer destacado"
-                      }
                     >
                       <Star
-                        className={`h-4 w-4 ${
+                        className={`h-4 w-4 shrink-0 ${
                           product.isFeatured ? "fill-amber text-amber" : ""
                         }`}
                       />
+                      {product.isFeatured ? "Destacado" : "Destacar"}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        const next = !product.isSoldOut;
-                        if (
-                          next &&
-                          !window.confirm(
-                            `¿Marcar "${product.title}" como agotado? Dejará de poder pedirse.`
-                          )
-                        ) {
+                        if (!product.isSoldOut) {
+                          setConfirmSoldOut(product);
                           return;
                         }
                         updateProduct.mutate({
                           id: product.id,
-                          data: { isSoldOut: next },
+                          data: { isSoldOut: false },
                         });
                       }}
                       disabled={updating}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
                         product.isSoldOut
-                          ? "border-terracotta/30 bg-terracotta/10 text-terracotta-deep"
-                          : "border-tonel/15 text-tonel hover:bg-sand"
+                          ? "border-2 border-terracotta-deep bg-terracotta/10 text-terracotta-deep hover:bg-terracotta/15"
+                          : "border-tonel/15 bg-white text-tonel hover:bg-sand"
                       }`}
-                      title={
-                        product.isSoldOut
-                          ? "Marcar como disponible"
-                          : "Marcar como agotado"
-                      }
                     >
-                      <PackageX className="h-4 w-4" />
+                      <PackageX className="h-4 w-4 shrink-0" />
+                      {product.isSoldOut ? "Agotado" : "Disponible"}
                     </button>
 
                     <Link
                       href={`/admin/products/edit-product/${product.id}`}
-                      className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl bg-tonel text-cream transition hover:bg-tonel-deep"
-                      title="Editar producto"
+                      className="ml-auto inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-tonel px-3.5 py-2 text-xs font-bold text-cream transition hover:bg-tonel-deep"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4 shrink-0" />
+                      Editar
                     </Link>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `¿Eliminar "${product.title}"? Esta acción no se puede deshacer.`
-                          )
-                        ) {
-                          deleteProduct.mutate(product.id);
-                        }
-                      }}
+                      onClick={() => setConfirmDelete(product)}
                       disabled={deleting}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-50"
-                      title="Eliminar producto"
+                      className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-terracotta-deep bg-terracotta/5 px-3.5 py-2 text-xs font-bold text-terracotta-deep transition hover:bg-terracotta/15 disabled:opacity-50"
                     >
                       {deleting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                       ) : (
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 shrink-0" />
                       )}
+                      Eliminar
                     </button>
                   </div>
                 </div>
@@ -396,6 +450,40 @@ const AdminProductsPage = () => {
             );
           })}
         </div>
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title="¿Eliminar este producto?"
+          message={`"${confirmDelete.title}" dejará de estar en el menú. Tienes unos segundos para deshacerlo; después no podrás recuperarlo. Tus ventas anteriores no se borran.`}
+          confirmLabel="Sí, eliminar"
+          onCancel={() => setConfirmDelete(null)}
+          onConfirm={() => {
+            const product = confirmDelete;
+            setConfirmDelete(null);
+            updateProduct.mutate({
+              id: product.id,
+              data: { isVisible: false },
+              undoTitle: product.title,
+            });
+          }}
+        />
+      )}
+      {confirmSoldOut && (
+        <ConfirmDialog
+          title="¿Marcar como agotado?"
+          message={`"${confirmSoldOut.title}" se seguirá viendo en el menú, pero nadie podrá pedirlo hasta que lo marques disponible otra vez.`}
+          confirmLabel="Sí, marcar agotado"
+          onCancel={() => setConfirmSoldOut(null)}
+          onConfirm={() => {
+            const product = confirmSoldOut;
+            setConfirmSoldOut(null);
+            updateProduct.mutate({
+              id: product.id,
+              data: { isSoldOut: true },
+            });
+          }}
+        />
       )}
     </div>
   );

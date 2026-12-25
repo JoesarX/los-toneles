@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-toastify";
 
+import { toastWithUndo } from "@/components/admin/undoToast";
+import { spanishErrorMessage } from "@/lib/api-errors";
 import { fromCents, parseTenderInput } from "@/lib/money";
 
 type UsePosMutationsArgs = {
@@ -55,15 +57,32 @@ export const usePosMutations = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
+      const body = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error("No se pudo actualizar la venta.");
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudo actualizar la venta."
+          )
+        );
       }
       return status;
     },
-    onSuccess: async (status) => {
-      toast.success(
-        status === "cancelled" ? "Venta cancelada." : "Venta reactivada."
-      );
+    onSuccess: async (status, variables) => {
+      if (status === "cancelled") {
+        toastWithUndo(
+          "Venta cancelada. No contará en el cierre de caja.",
+          () => {
+            updateHistoryStatusMutation.mutate({
+              orderId: variables.orderId,
+              status: "paid",
+            });
+          }
+        );
+      } else {
+        toast.success("Venta reactivada.");
+      }
       await refetchHistory();
       queryClient.invalidateQueries({ queryKey: ["cash-session"] });
     },
@@ -103,7 +122,13 @@ export const usePosMutations = ({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error(data?.message ?? "No se pudo actualizar la caja.");
+        throw new Error(
+          spanishErrorMessage(
+            data?.message,
+            response.status,
+            "No se pudo actualizar la caja."
+          )
+        );
       }
       return action;
     },
@@ -152,15 +177,20 @@ export const usePosMutations = ({
         }
       );
 
+      const body = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(
-          editingOrder
-            ? "No se pudo actualizar la venta."
-            : "No se pudo registrar la venta."
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            editingOrder
+              ? "No se pudo actualizar la venta."
+              : "No se pudo registrar la venta."
+          )
         );
       }
 
-      return (await response.json()) as OrderType;
+      return body as OrderType;
     },
     onSuccess: (order) => {
       onOrderSuccess(order);

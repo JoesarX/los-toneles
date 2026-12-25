@@ -32,7 +32,7 @@ export const PUT = async (
     !hasPermission(session?.user, "register")
   ) {
     return new NextResponse(
-      JSON.stringify({ message: "You are not allowed!" }),
+      JSON.stringify({ message: "No tienes permiso para hacer esto." }),
       { status: 403 }
     );
   }
@@ -172,7 +172,7 @@ export const PUT = async (
     }
     console.log(err);
     return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+      JSON.stringify({ message: "Algo salió mal. Inténtalo de nuevo." }),
       { status: 500 }
     );
   }

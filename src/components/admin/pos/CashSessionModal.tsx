@@ -61,14 +61,14 @@ export const CashSessionModal = ({
               id="cash-session-title"
               className="mt-1 font-display text-2xl font-semibold text-tonel"
             >
-              Cierre de caja
+              {session ? "Cierre de caja" : "Abrir caja"}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-espresso/65 transition hover:bg-sand hover:text-tonel"
-            aria-label="Cerrar caja"
+            aria-label="Cerrar ventana"
           >
             <X className="h-4 w-4" />
           </button>
@@ -173,19 +173,25 @@ export const CashSessionModal = ({
               </div>
             </label>
 
-            {cashDifference !== null && (
-              <p
-                className={`text-xs font-bold ${
-                  Math.abs(cashDifference) < 0.01
-                    ? "text-olive"
-                    : cashDifference > 0
-                      ? "text-tonel"
-                      : "text-terracotta-deep"
-                }`}
-              >
-                Diferencia: {formatMoney(cashDifference)}
-              </p>
-            )}
+            {cashDifference !== null &&
+              (Math.abs(cashDifference) < 0.01 ? (
+                <p className="text-xs font-bold text-olive">
+                  Cuadra perfecto: contaste exactamente el efectivo
+                  esperado.
+                </p>
+              ) : cashDifference > 0 ? (
+                <p className="text-xs font-bold text-tonel">
+                  Te sobran {formatMoney(cashDifference)}: contaste más
+                  efectivo del esperado. Puedes cerrar así; anota el
+                  motivo en Observaciones si lo sabes.
+                </p>
+              ) : (
+                <p className="text-xs font-bold text-terracotta-deep">
+                  Te faltan {formatMoney(Math.abs(cashDifference))}:
+                  contaste menos del efectivo esperado. Revisa el conteo
+                  antes de cerrar; si falta, anótalo en Observaciones.
+                </p>
+              ))}
 
             <input
               value={notes}

@@ -1,5 +1,6 @@
 "use client";
 
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import {
   ALL_PERMISSIONS,
   PERMISSIONS,
@@ -10,6 +11,7 @@ import {
   type PermissionKey,
   type RoleKey,
 } from "@/lib/permissions";
+import { spanishErrorMessage } from "@/lib/api-errors";
 import type { ManagedUser } from "@/lib/users-admin";
 import {
   keepPreviousData,
@@ -47,7 +49,7 @@ const fetchJson = async (input: string, init?: RequestInit) => {
   });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(body?.message ?? "Algo salió mal. Inténtalo de nuevo.");
+    throw new Error(spanishErrorMessage(body?.message, response.status));
   }
   return body;
 };
@@ -256,17 +258,14 @@ const AdminUsersPage = () => {
     setDraftPermissions([...user.permissions]);
   };
 
+  const [blockTarget, setBlockTarget] = useState<ManagedUser | null>(null);
+
   const toggleBlock = (user: ManagedUser) => {
-    const next = !user.isBlocked;
-    if (
-      next &&
-      !window.confirm(
-        `¿Bloquear a ${user.email}? No podrá entrar a su cuenta, hacer pedidos ni comentar.`
-      )
-    ) {
+    if (!user.isBlocked) {
+      setBlockTarget(user);
       return;
     }
-    updateMutation.mutate({ id: user.id, body: { isBlocked: next } });
+    updateMutation.mutate({ id: user.id, body: { isBlocked: false } });
   };
 
   const editor = (user: ManagedUser) =>
@@ -649,6 +648,23 @@ const AdminUsersPage = () => {
         borran. La búsqueda y el filtro revisan toda la lista de personas, no
         solo esta página.
       </p>
+
+      {blockTarget && (
+        <ConfirmDialog
+          title="¿Bloquear a esta persona?"
+          message={`${blockTarget.email} no podrá entrar a su cuenta, hacer pedidos ni comentar. Sus pedidos anteriores no se borran. Puedes desbloquearla cuando quieras.`}
+          confirmLabel="Sí, bloquear"
+          onCancel={() => setBlockTarget(null)}
+          onConfirm={() => {
+            const user = blockTarget;
+            setBlockTarget(null);
+            updateMutation.mutate({
+              id: user.id,
+              body: { isBlocked: true },
+            });
+          }}
+        />
+      )}
     </div>
   );
 };

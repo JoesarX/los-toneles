@@ -44,7 +44,7 @@ export const PosHeader = ({
       <button
         type="button"
         onClick={onToggleSound}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 transition sm:px-3 ${
           soundEnabled
             ? "border-olive/20 bg-olive/10 text-olive"
             : "border-tonel/15 bg-white text-espresso/65"
@@ -53,10 +53,13 @@ export const PosHeader = ({
         aria-label={soundEnabled ? "Silenciar alertas" : "Activar sonido"}
       >
         {soundEnabled ? (
-          <Volume2 className="h-4 w-4" />
+          <Volume2 className="h-4 w-4 shrink-0" />
         ) : (
-          <VolumeX className="h-4 w-4" />
+          <VolumeX className="h-4 w-4 shrink-0" />
         )}
+        <span className="hidden text-[11px] font-bold min-[430px]:inline">
+          {soundEnabled ? "Sonido" : "Silencio"}
+        </span>
       </button>
       <button
         type="button"
@@ -77,12 +80,12 @@ export const PosHeader = ({
         <span className="hidden sm:inline">Caja</span>
       </button>
       <Link
-        href="/admin/orders"
-        aria-label="Salir de la caja"
-        title="Salir de la caja"
+        href="/admin"
+        aria-label="Volver al menú de administración"
+        title="Volver al menú de administración"
         className="inline-flex items-center gap-1.5 rounded-full bg-tonel px-2.5 py-2 text-[11px] font-bold text-cream transition hover:bg-tonel-deep sm:px-3"
       >
-        <span className="hidden min-[430px]:inline">Salir</span>
+        <span className="hidden min-[430px]:inline">Menú</span>
         <ArrowUpRight className="h-3.5 w-3.5" />
       </Link>
     </div>

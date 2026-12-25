@@ -27,7 +27,7 @@ export const GET = async (req: NextRequest) => {
   const session = await getAuthSession();
   if (!hasPermission(session?.user, "users")) {
     return NextResponse.json(
-      { message: "You are not allowed!" },
+      { message: "No tienes permiso para hacer esto." },
       { status: 403 }
     );
   }

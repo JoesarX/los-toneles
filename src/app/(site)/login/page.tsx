@@ -1,6 +1,5 @@
 "use client";
 
-import { firstAllowedPath } from "@/lib/permissions";
 import { Loader2, LockKeyhole } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
@@ -13,9 +12,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.replace(
-        session?.user.isAdmin ? firstAllowedPath(session.user) : "/"
-      );
+      router.replace(session?.user.isAdmin ? "/admin" : "/");
     }
   }, [status, session, router]);
 

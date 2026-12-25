@@ -341,7 +341,7 @@ export async function GET(req: NextRequest) {
 
   if (!hasPermission(session?.user, "stats")) {
     return NextResponse.json(
-      { message: "You are not allowed!" },
+      { message: "No tienes permiso para hacer esto." },
       { status: 403 }
     );
   }

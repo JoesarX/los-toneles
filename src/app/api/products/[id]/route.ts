@@ -42,7 +42,7 @@ export const GET = async (
     } catch (err) {
         console.log(err);
         return new NextResponse(
-            JSON.stringify({ message: "Something went wrong!" }),
+            JSON.stringify({ message: "Algo salió mal. Inténtalo de nuevo." }),
             { status: 500 }
         );
     }
@@ -80,14 +80,14 @@ export const PUT = async (
             }
             console.error(err);
             return new NextResponse(
-                JSON.stringify({ message: 'Something went wrong!' }),
+                JSON.stringify({ message: 'Algo salió mal. Inténtalo de nuevo.' }),
                 { status: 500 }
             );
         }
     }
 
     return new NextResponse(
-        JSON.stringify({ message: 'You are not allowed!' }),
+        JSON.stringify({ message: 'No tienes permiso para hacer esto.' }),
         { status: 403 }
     );
 };
@@ -122,12 +122,12 @@ export const DELETE = async (
             }
             console.log(err);
             return new NextResponse(
-                JSON.stringify({ message: "Something went wrong!" }),
+                JSON.stringify({ message: "Algo salió mal. Inténtalo de nuevo." }),
                 { status: 500 }
             );
         }
     }
-    return new NextResponse(JSON.stringify({ message: "You are not allowed!" }), {
+    return new NextResponse(JSON.stringify({ message: "No tienes permiso para hacer esto." }), {
         status: 403,
     });
 };

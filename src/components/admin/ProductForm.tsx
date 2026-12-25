@@ -1,6 +1,7 @@
 "use client";
 
 import { categories } from "@/data/categories";
+import { spanishErrorMessage } from "@/lib/api-errors";
 import { formatMoney } from "@/lib/money";
 import type { ProductType } from "@/types/types";
 import {
@@ -101,7 +102,13 @@ const ProductForm = ({ mode, product }: Props) => {
       const data = await response.json().catch(() => null);
 
       if (!response.ok || !data?.url) {
-        throw new Error(data?.message ?? "No se pudo subir la imagen.");
+        throw new Error(
+          spanishErrorMessage(
+            data?.message,
+            response.status,
+            "No se pudo subir la imagen."
+          )
+        );
       }
 
       setImg(data.url);
@@ -163,7 +170,13 @@ const ProductForm = ({ mode, product }: Props) => {
 
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(data?.message ?? "No se pudo guardar el producto.");
+        throw new Error(
+          spanishErrorMessage(
+            data?.message,
+            response.status,
+            "No se pudo guardar el producto."
+          )
+        );
       }
 
       toast.success(
@@ -354,7 +367,8 @@ const ProductForm = ({ mode, product }: Props) => {
                 step="0.01"
                 value={optionPrice}
                 onChange={(event) => setOptionPrice(event.target.value)}
-                placeholder="Precio"
+                placeholder="Precio final (L.)"
+                aria-label="Precio final de la opción"
                 className="rounded-xl border border-sand bg-white px-3 py-2.5 text-sm outline-none focus:border-terracotta"
               />
               <button
@@ -412,7 +426,7 @@ const ProductForm = ({ mode, product }: Props) => {
             <input
               value={img}
               onChange={(event) => setImg(event.target.value)}
-              placeholder="URL de la imagen o /temporary/foto.png"
+              placeholder="Pega el enlace de la imagen (opcional)"
               className="mt-2 w-full rounded-xl border border-sand bg-white px-3 py-2.5 text-xs outline-none focus:border-terracotta"
             />
             <p className="mt-2 text-[11px] leading-relaxed text-espresso/65">

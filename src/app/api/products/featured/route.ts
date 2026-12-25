@@ -33,7 +33,7 @@ export const GET = async () => {
   } catch (err) {
     console.log(err);
     return new NextResponse(
-      JSON.stringify({ message: "Algo salio mal con el fetch de los productos!" }),
+      JSON.stringify({ message: "Algo salió mal al cargar los productos." }),
       { status: 500 }
     );
   }

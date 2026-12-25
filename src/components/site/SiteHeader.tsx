@@ -1,6 +1,5 @@
 "use client";
 
-import { firstAllowedPath } from "@/lib/permissions";
 import { categories } from "@/data/categories";
 import { site } from "@/data/site";
 import { useCartHydrated } from "@/utils/useCartHydrated";
@@ -175,7 +174,7 @@ const SiteHeader = () => {
                 </Link>
                 {isAdmin && (
                   <Link
-                    href={firstAllowedPath(session.user)}
+                    href="/admin"
                     className="inline-flex items-center gap-2 rounded-full border border-tonel/20 px-3 py-2 text-sm font-semibold text-tonel transition hover:bg-sand"
                   >
                     <LayoutDashboard className="h-4 w-4" />
@@ -375,7 +374,7 @@ const SiteHeader = () => {
             )}
             {isAdmin && (
               <Link
-                href={firstAllowedPath(session.user)}
+                href="/admin"
                 onClick={() => setOpen(false)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-tonel/20 px-4 py-3 text-sm font-semibold text-tonel"
               >

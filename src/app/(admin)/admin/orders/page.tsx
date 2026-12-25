@@ -24,6 +24,9 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { toastWithUndo } from "@/components/admin/undoToast";
+import { spanishErrorMessage } from "@/lib/api-errors";
 import { formatMoney } from "@/lib/money";
 
 const columns: {
@@ -61,6 +64,14 @@ const timeLabel = (value: Date | string) =>
     minute: "2-digit",
   });
 
+const dayKey = (value: Date | string) => {
+  const date = new Date(value);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+type DateFilter = "today" | "yesterday" | "custom" | "all";
+
 const statusAction = (
   status: OrderStatus
 ): { next: OrderStatus; label: string } | null => {
@@ -75,10 +86,12 @@ const statusAction = (
 const OrderCard = ({
   order,
   onChange,
+  onRequestCancel,
   pendingStatus,
 }: {
   order: OrderType;
   onChange: (status: OrderStatus) => void;
+  onRequestCancel: () => void;
   pendingStatus?: OrderStatus;
 }) => {
   const meta = orderStatusMeta[order.status as OrderStatus];
@@ -220,35 +233,19 @@ const OrderCard = ({
           </button>
         )}
 
-        {order.status !== "cancelled" ? (
+        {order.status !== "cancelled" && (
           <button
             type="button"
-            onClick={() => onChange("cancelled")}
+            onClick={onRequestCancel}
             disabled={pendingStatus === "cancelled"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-terracotta/20 text-terracotta-deep transition hover:bg-terracotta/10 disabled:opacity-60"
-            aria-label="Cancelar pedido"
-            title="Cancelar pedido"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-terracotta-deep bg-terracotta/5 px-3.5 py-2 text-xs font-bold text-terracotta-deep transition hover:bg-terracotta/15 disabled:opacity-60"
           >
             {pendingStatus === "cancelled" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <X className="h-4 w-4" />
             )}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onChange("pending")}
-            disabled={pendingStatus === "pending"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-tonel/15 text-tonel transition hover:bg-sand disabled:opacity-60"
-            aria-label="Reactivar pedido"
-            title="Reactivar pedido"
-          >
-            {pendingStatus === "pending" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RotateCcw className="h-4 w-4" />
-            )}
+            Cancelar
           </button>
         )}
       </div>
@@ -259,7 +256,9 @@ const OrderCard = ({
 const AdminOrdersPage = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [showHistory, setShowHistory] = useState(false);
+  const [dateFilter, setDateFilter] = useState<DateFilter>("today");
+  const [customDate, setCustomDate] = useState(() => dayKey(new Date()));
+  const [cancelTarget, setCancelTarget] = useState<OrderType | null>(null);
   const [pendingStatus, setPendingStatus] = useState<OrderStatus | undefined>();
   const [pendingOrderId, setPendingOrderId] = useState<string | undefined>();
 
@@ -268,30 +267,69 @@ const AdminOrdersPage = () => {
       queryKey: ["admin-orders"],
       queryFn: async () => {
         const response = await fetch("/api/orders", { cache: "no-store" });
-        if (!response.ok) throw new Error("No se pudieron cargar las órdenes.");
-        return response.json();
+        const body = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(
+            spanishErrorMessage(
+              body?.message,
+              response.status,
+              "No se pudieron cargar las órdenes."
+            )
+          );
+        }
+        return body;
       },
       refetchInterval: 15000,
       refetchOnWindowFocus: true,
     });
 
   const updateStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: OrderStatus }) => {
+    mutationFn: async ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: OrderStatus;
+      prevStatus?: OrderStatus;
+      isUndo?: boolean;
+    }) => {
       const response = await fetch(`/api/orders/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      if (!response.ok) throw new Error("No se pudo actualizar la orden.");
-      return response.json();
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          spanishErrorMessage(
+            body?.message,
+            response.status,
+            "No se pudo actualizar la orden."
+          )
+        );
+      }
+      return body;
     },
     onMutate: ({ id, status }) => {
       setPendingOrderId(id);
       setPendingStatus(status);
     },
-    onSuccess: () => {
-      toast.success("Orden actualizada.");
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      if (variables.status === "cancelled" && !variables.isUndo) {
+        const prevStatus = variables.prevStatus ?? "pending";
+        toastWithUndo("Pedido cancelado. No contará en las ventas.", () => {
+          updateStatus.mutate({
+            id: variables.id,
+            status: prevStatus,
+            isUndo: true,
+          });
+        });
+        return;
+      }
+      toast.success(
+        variables.isUndo ? "Pedido reactivado." : "Orden actualizada."
+      );
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -304,10 +342,22 @@ const AdminOrdersPage = () => {
 
   const visibleOrders = useMemo(() => {
     const term = search.trim().toLowerCase();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const wantedDay =
+      dateFilter === "today"
+        ? dayKey(new Date())
+        : dateFilter === "yesterday"
+          ? dayKey(yesterday)
+          : dateFilter === "custom"
+            ? customDate
+            : null;
     return orders.filter((order) => {
       const status = order.status as OrderStatus;
       const inWindow =
-        showHistory || isToday(order.createdAt) || OPEN_STATUSES.includes(status);
+        wantedDay === null ||
+        OPEN_STATUSES.includes(status) ||
+        dayKey(order.createdAt) === wantedDay;
       if (!inWindow) return false;
       if (!term) return true;
       const haystack = [
@@ -322,7 +372,7 @@ const AdminOrdersPage = () => {
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [orders, search, showHistory]);
+  }, [orders, search, dateFilter, customDate]);
 
   const todayOrders = orders.filter((order) => isToday(order.createdAt));
   const paidToday = todayOrders
@@ -363,16 +413,44 @@ const AdminOrdersPage = () => {
             />
             Actualizar
           </button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-tonel/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-tonel">
-            <input
-              type="checkbox"
-              checked={showHistory}
-              onChange={(event) => setShowHistory(event.target.checked)}
-              className="h-3.5 w-3.5 accent-terracotta"
-            />
-            Histórico
-          </label>
         </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-espresso/75">Ver:</span>
+        {(
+          [
+            { value: "today", label: "Hoy" },
+            { value: "yesterday", label: "Ayer" },
+            { value: "custom", label: "Otra fecha" },
+            { value: "all", label: "Todas" },
+          ] as { value: DateFilter; label: string }[]
+        ).map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => setDateFilter(option.value)}
+            className={`min-h-9 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              dateFilter === option.value
+                ? "bg-tonel text-cream"
+                : "border border-tonel/15 bg-white/70 text-tonel hover:bg-sand"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+        {dateFilter === "custom" && (
+          <input
+            type="date"
+            value={customDate}
+            onChange={(event) => setCustomDate(event.target.value)}
+            aria-label="Elegir fecha"
+            className="min-h-9 rounded-full border border-tonel/15 bg-white/70 px-3 py-2 text-xs font-bold text-tonel outline-none focus:border-terracotta"
+          />
+        )}
+        <span className="text-[11px] text-espresso/65">
+          Los pedidos abiertos se muestran siempre.
+        </span>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -398,7 +476,7 @@ const AdminOrdersPage = () => {
           {
             label: "Canceladas hoy",
             value: cancelledToday,
-            hint: "fuera de métricas",
+            hint: "no cuentan en las ventas",
             className: "text-espresso/60",
           },
         ].map((stat) => (
@@ -488,8 +566,13 @@ const AdminOrdersPage = () => {
                         key={order.id}
                         order={order}
                         onChange={(status) =>
-                          updateStatus.mutate({ id: order.id, status })
+                          updateStatus.mutate({
+                            id: order.id,
+                            status,
+                            prevStatus: order.status as OrderStatus,
+                          })
                         }
+                        onRequestCancel={() => setCancelTarget(order)}
                         pendingStatus={
                           pendingOrderId === order.id
                             ? pendingStatus
@@ -507,6 +590,28 @@ const AdminOrdersPage = () => {
             );
           })}
         </div>
+      )}
+
+      {cancelTarget && (
+        <ConfirmDialog
+          title="¿Cancelar este pedido?"
+          message={`El pedido de ${
+            cancelTarget.customerName ||
+            cancelTarget.userEmail ||
+            "este cliente"
+          } por ${formatMoney(cancelTarget.price)} no contará en las ventas. Si fue un error, puedes reactivarlo desde la columna Cancelado.`}
+          confirmLabel="Sí, cancelar pedido"
+          onCancel={() => setCancelTarget(null)}
+          onConfirm={() => {
+            const order = cancelTarget;
+            setCancelTarget(null);
+            updateStatus.mutate({
+              id: order.id,
+              status: "cancelled",
+              prevStatus: order.status as OrderStatus,
+            });
+          }}
+        />
       )}
     </div>
   );

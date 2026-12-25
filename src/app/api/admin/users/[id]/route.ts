@@ -20,7 +20,7 @@ const selectUser = {
 } as const;
 
 const forbidden = () =>
-  NextResponse.json({ message: "You are not allowed!" }, { status: 403 });
+  NextResponse.json({ message: "No tienes permiso para hacer esto." }, { status: 403 });
 
 const badRequest = (message: string) =>
   NextResponse.json({ message }, { status: 400 });
