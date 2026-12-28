@@ -92,7 +92,11 @@ export const parseTenderInput = (raw: string): number | null => {
   return toCents(trimmed);
 };
 
-export type PriceableOption = { title: string; additionalPrice: number };
+export type PriceableOption = {
+  title: string;
+  additionalPrice: number;
+  img?: string;
+};
 
 /**
  * Unit price (cents) for a product line, resolved from stored product data.

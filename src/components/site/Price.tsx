@@ -7,8 +7,21 @@ import { Banknote, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-toastify";
 
-const Price = ({ product }: { product: ProductType }) => {
-  const [selected, setSelected] = useState(0);
+const Price = ({
+  product,
+  selectedIndex,
+  onSelectedIndexChange,
+}: {
+  product: ProductType;
+  selectedIndex?: number;
+  onSelectedIndexChange?: (index: number) => void;
+}) => {
+  const [internalSelected, setInternalSelected] = useState(0);
+  const selected = selectedIndex ?? internalSelected;
+  const setSelected = (value: number) => {
+    setInternalSelected(value);
+    onSelectedIndexChange?.(value);
+  };
   const [quantity, setQuantity] = useState(1);
   const addToCart = useCartStore((state) => state.addToCart);
 
@@ -30,7 +43,7 @@ const Price = ({ product }: { product: ProductType }) => {
     addToCart({
       id: product.id,
       title: product.title,
-      img: product.img,
+      img: selectedOption?.img ?? product.img,
       price: unitPrice,
       subtotal: total,
       ...(optionTitle ? { optionTitle } : {}),

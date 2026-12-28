@@ -25,7 +25,7 @@ export type ProductType = {
     isVisible: boolean;
     isSoldOut: boolean;
     catSlug: string;
-    options?: { title: string; additionalPrice: number }[];
+    options?: { title: string; additionalPrice: number; img?: string }[];
 };
 
 export type OrderType = {

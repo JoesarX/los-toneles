@@ -9,10 +9,16 @@ export const toProduct = (row: Product): ProductType => {
           const value = option as {
             title?: unknown;
             additionalPrice?: unknown;
+            img?: unknown;
           };
+          const img =
+            typeof value.img === "string" && value.img.trim().length > 0
+              ? value.img.trim()
+              : undefined;
           return {
             title: String(value.title ?? ""),
             additionalPrice: Number(value.additionalPrice ?? 0),
+            ...(img ? { img } : {}),
           };
         })
         .filter((option) => option.title.length > 0)

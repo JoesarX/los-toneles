@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 
-type OptionInput = { title: string; additionalPrice: number };
+type OptionInput = { title: string; additionalPrice: number; img?: string };
 
 type Props = {
   mode: "add" | "edit";
@@ -41,6 +41,7 @@ const ProductForm = ({ mode, product }: Props) => {
   const [options, setOptions] = useState<OptionInput[]>(product?.options ?? []);
   const [optionTitle, setOptionTitle] = useState("");
   const [optionPrice, setOptionPrice] = useState("");
+  const [optionImg, setOptionImg] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -61,12 +62,18 @@ const ProductForm = ({ mode, product }: Props) => {
       return;
     }
 
+    const cleanImg = optionImg.trim();
     setOptions((current) => [
       ...current,
-      { title: cleanTitle, additionalPrice: value },
+      {
+        title: cleanTitle,
+        additionalPrice: value,
+        ...(cleanImg ? { img: cleanImg } : {}),
+      },
     ]);
     setOptionTitle("");
     setOptionPrice("");
+    setOptionImg("");
   };
 
   const handleImageUpload = async (
@@ -163,7 +170,11 @@ const ProductForm = ({ mode, product }: Props) => {
             isFeatured,
             isVisible,
             isSoldOut,
-            options,
+            options: options.map((option) => ({
+              title: option.title,
+              additionalPrice: option.additionalPrice,
+              ...(option.img?.trim() ? { img: option.img.trim() } : {}),
+            })),
           }),
         }
       );
@@ -332,30 +343,57 @@ const ProductForm = ({ mode, product }: Props) => {
               {options.map((option) => (
                 <div
                   key={option.title}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-sand bg-cream/50 px-4 py-2.5"
+                  className="rounded-xl border border-sand bg-cream/50 px-4 py-2.5"
                 >
-                  <span className="text-sm font-semibold text-tonel">
-                    {option.title}
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-terracotta-deep">
-                      {formatMoney(option.additionalPrice)}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-tonel">
+                      {option.title}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOptions((current) =>
-                          current.filter((item) => item.title !== option.title)
-                        )
-                      }
-                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-espresso/75 transition hover:bg-terracotta/10 hover:text-terracotta-deep"
-                      aria-label={`Eliminar opción ${option.title}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-terracotta-deep">
+                        {formatMoney(option.additionalPrice)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOptions((current) =>
+                            current.filter((item) => item.title !== option.title)
+                          )
+                        }
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg p-2 text-espresso/75 transition hover:bg-terracotta/10 hover:text-terracotta-deep"
+                        aria-label={`Eliminar opción ${option.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
+                  <input
+                    value={option.img ?? ""}
+                    onChange={(event) =>
+                      setOptions((current) =>
+                        current.map((item) =>
+                          item.title === option.title
+                            ? { ...item, img: event.target.value }
+                            : item
+                        )
+                      )
+                    }
+                    placeholder="Foto de esta opción (opcional)"
+                    aria-label={`Foto de la opción ${option.title}`}
+                    className="mt-2 w-full rounded-lg border border-sand bg-white px-3 py-1.5 text-xs outline-none focus:border-terracotta"
+                  />
                 </div>
               ))}
+            </div>
+
+            <div className="mt-3">
+              <input
+                value={optionImg}
+                onChange={(event) => setOptionImg(event.target.value)}
+                placeholder="Foto de la nueva opción (opcional, ej. /products/fanta-500.png)"
+                aria-label="Foto de la nueva opción"
+                className="w-full rounded-xl border border-sand bg-white px-3 py-2.5 text-sm outline-none focus:border-terracotta"
+              />
             </div>
 
             <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_120px_auto]">
