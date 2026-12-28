@@ -35,15 +35,15 @@ const BrandMark = ({ className = "" }: { className?: string }) => (
     aria-hidden="true"
   >
     <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      className="h-5 w-5"
+      viewBox="0 0 256 256"
+      fill="currentColor"
+      className="h-6 w-6"
+      aria-hidden="true"
     >
-      <path d="M8 3c-1.4 2.8-2 5.8-2 9s.6 6.2 2 9h8c1.4-2.8 2-5.8 2-9s-.6-6.2-2-9H8Z" />
-      <path d="M6.4 8h11.2M6.4 16h11.2M12 3v18" />
+      <path
+        fillRule="evenodd"
+        d="M82 34 H174 C204 84 204 172 174 222 H82 C52 172 52 84 82 34 Z M66 82 H190 V98 H66 Z M66 158 H190 V174 H66 Z M120 64 H136 V82 H120 Z M120 98 H136 V158 H120 Z M120 174 H136 V186 H120 Z M120 186 H164 V198 H120 Z"
+      />
     </svg>
   </span>
 );
