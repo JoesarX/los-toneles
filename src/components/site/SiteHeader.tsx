@@ -36,14 +36,14 @@ const BrandMark = ({ className = "" }: { className?: string }) => (
   >
     <svg
       viewBox="0 0 256 256"
-      fill="currentColor"
-      className="h-6 w-6"
+      fill="none"
+      className="h-7 w-7"
       aria-hidden="true"
     >
-      <path
-        fillRule="evenodd"
-        d="M82 34 H174 C204 84 204 172 174 222 H82 C52 172 52 84 82 34 Z M66 82 H190 V98 H66 Z M66 158 H190 V174 H66 Z M120 64 H136 V82 H120 Z M120 98 H136 V158 H120 Z M120 174 H136 V186 H120 Z M120 186 H164 V198 H120 Z"
-      />
+      <path d="M58 52 V210 Q128 234 198 210 V52" stroke="currentColor" strokeWidth={12} />
+      <ellipse cx={128} cy={52} rx={70} ry={14} stroke="currentColor" strokeWidth={10} />
+      <path d="M58 104 H198 M58 152 H198" stroke="currentColor" strokeWidth={10} />
+      <path d="M64 198 Q128 220 192 198" stroke="#c9613f" strokeWidth={10} />
     </svg>
   </span>
 );
